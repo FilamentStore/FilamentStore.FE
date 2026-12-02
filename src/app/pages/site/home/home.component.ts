@@ -57,7 +57,6 @@ export class HomeComponent implements OnInit {
   readonly slides = HERO_SLIDES;
 
   readonly activeIndex = signal(0);
-  /** True while the hero is off-screen or the tab is hidden: autoplay and ambient animations stop. */
   readonly heroPaused = signal(false);
 
   readonly newArrivals = signal<ProductSliderItem[]>([]);
@@ -65,7 +64,6 @@ export class HomeComponent implements OnInit {
   readonly popularItems = signal<ProductSliderItem[]>([]);
   readonly popularLoading = signal(true);
 
-  // Categories are already loaded once at app start (ConfigEffects); reuse them.
   readonly categories = this.store.selectSignal(selectCategories);
   readonly categoriesLoading = this.store.selectSignal(selectConfigLoading);
 
@@ -86,7 +84,6 @@ export class HomeComponent implements OnInit {
 
   // ── Data loading ──────────────────────────────────────────────────────────
 
-  // Both sliders show the same newest items for now (one request).
   private loadNewest(): void {
     this.variationsService
       .getNewest(HOME_SLIDER_LIMIT)
@@ -145,7 +142,6 @@ export class HomeComponent implements OnInit {
     this.startTimer();
   }
 
-  /** Pause the slider when the hero scrolls out of view or the tab goes to the background. */
   private watchHeroVisibility(): void {
     const hero = this.heroEl()?.nativeElement;
 

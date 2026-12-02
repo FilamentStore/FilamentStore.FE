@@ -34,8 +34,6 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    // Mirror the real mobile slider (one horizontal row of 75vw cards) so the
-    // section keeps its height when the products arrive.
     @media (max-width: 767px) {
       display: flex;
       gap: 20px;
@@ -177,7 +175,6 @@
   }
 
   &__category-card {
-    // Same sizes as .categories__card, so nothing jumps when categories load.
     flex: 1 1 100%;
     height: 162px;
     border-radius: 18px;

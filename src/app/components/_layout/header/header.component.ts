@@ -107,9 +107,6 @@ export class HeaderComponent {
         this.closeDropdown();
       });
 
-    // A plain (non-Angular) passive listener: unlike @HostListener it does not run
-    // change detection on every scroll event. The signal only changes, and so only
-    // re-renders, when the "at top" state actually flips.
     fromEvent(window, 'scroll', { passive: true })
       .pipe(
         map(() => window.scrollY < 10),

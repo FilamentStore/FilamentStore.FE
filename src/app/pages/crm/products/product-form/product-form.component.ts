@@ -44,14 +44,7 @@ import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
-
-const DEFAULT_ATTRIBUTES: AttributeValue[] = [
-  { name: 'Тип кольору', options: [] },
-  { name: 'Колір', options: [] },
-  { name: 'Вага', options: [] },
-  { name: 'Діаметр', options: [] },
-  { name: 'Розмір котушки', options: [] },
-];
+import { DEFAULT_PRODUCT_ATTRIBUTES } from '@constants/crm/products.const';
 
 @Component({
   selector: 'app-product-form',
@@ -113,7 +106,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   readonly variations = signal<ProductVariation[]>([]);
   readonly hasUnsavedAttributes = signal(false);
   readonly attributes = signal<AttributeValue[]>(
-    structuredClone(DEFAULT_ATTRIBUTES),
+    structuredClone(DEFAULT_PRODUCT_ATTRIBUTES),
   );
   readonly selectedAttributes = computed(() =>
     this.attributes().filter(attribute => attribute.options.length > 0),
@@ -313,7 +306,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     this.images.set(product.images ?? []);
 
     if (product.attributes?.length) {
-      const merged = DEFAULT_ATTRIBUTES.map(defaultAttribute => {
+      const merged = DEFAULT_PRODUCT_ATTRIBUTES.map(defaultAttribute => {
         const existing = product.attributes.find(
           attribute =>
             attribute.name === defaultAttribute.name ||
@@ -332,7 +325,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    this.attributes.set(structuredClone(DEFAULT_ATTRIBUTES));
+    this.attributes.set(structuredClone(DEFAULT_PRODUCT_ATTRIBUTES));
     this.hasUnsavedAttributes.set(false);
   }
 

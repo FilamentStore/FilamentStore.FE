@@ -15,7 +15,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SimpleAttributeOption } from '@app/models/config.models';
 import { createAttributeSlug } from '@app/utils/slug.util';
-import { getUsageLabel, isValueUsed } from '../attribute-usage.util';
+import { getUsageLabel, isValueUsed } from '@utils/crm/attribute-usage.util';
+import { WEIGHT_ATTRIBUTE_COLUMNS } from '@constants/crm/configuration.const';
+import { AttributeEditState } from '@models/crm/configuration.models';
 
 @Component({
   selector: 'app-weight-attribute-tab',
@@ -46,14 +48,14 @@ export class WeightAttributeTabComponent {
   }>();
   @Output() removeValue = new EventEmitter<string>();
 
-  readonly columns = ['name', 'slug', 'box_qty', 'usage', 'actions'];
+  readonly columns = WEIGHT_ATTRIBUTE_COLUMNS;
   readonly showAddRow = signal(false);
   readonly addForm = new FormGroup({
     name: new FormControl('', [Validators.required]),
     slug: new FormControl('', [Validators.required]),
     box_qty: new FormControl<number | null>(null, [Validators.min(1)]),
   });
-  readonly editing = signal<{ oldSlug: string; form: FormGroup } | null>(null);
+  readonly editing = signal<AttributeEditState | null>(null);
   readonly confirmDelete = signal<string | null>(null);
 
   values(): SimpleAttributeOption[] {

@@ -98,6 +98,8 @@ function mapToCardItem(v: CatalogVariationItem): ProductCardItem {
       attributes: v.attributes.map(a => ({ name: a.name, option: a.option })),
       image: v.image ?? undefined,
       regular_price: v.regular_price,
+      price_10: v.price_10 ?? '',
+      price_100: v.price_100 ?? '',
       sale_price: v.sale_price,
       stock_quantity: v.stock_quantity,
       manage_stock: true,

@@ -9,7 +9,6 @@ export interface CatalogCardItem {
   variation: ProductVariation;
 }
 
-/** Maps a flat catalog variation from the API to the shape product cards expect. */
 export function toCatalogCardItem(item: CatalogVariationItem): CatalogCardItem {
   return {
     product: {
@@ -33,6 +32,8 @@ export function toCatalogCardItem(item: CatalogVariationItem): CatalogCardItem {
       })),
       image: item.image ?? undefined,
       regular_price: item.regular_price,
+      price_10: item.price_10 ?? '',
+      price_100: item.price_100 ?? '',
       sale_price: item.sale_price,
       stock_quantity: item.stock_quantity,
       manage_stock: true,

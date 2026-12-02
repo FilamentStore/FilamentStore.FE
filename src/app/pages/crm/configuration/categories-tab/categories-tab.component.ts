@@ -19,6 +19,7 @@ import { WcCategory } from '@app/models/config.models';
 import { CategoriesService } from '@app/services/tempService/categories.service';
 import { MediaService } from '@app/services/tempService/media.service';
 import { createSlug } from '@app/utils/slug.util';
+import { CATEGORIES_COLUMNS } from '@constants/crm/configuration.const';
 
 @Component({
   selector: 'app-categories-tab',
@@ -68,7 +69,7 @@ export class CategoriesTabComponent implements OnInit {
 
   confirmDeleteId = signal<number | null>(null);
 
-  displayedColumns = ['image', 'name', 'slug', 'count', 'actions'];
+  readonly displayedColumns = CATEGORIES_COLUMNS;
 
   ngOnInit(): void {
     this.loadCategories();

@@ -37,8 +37,6 @@ export class ProductsSliderComponent {
   @Input() loading = false;
   @Input() isOnRate = false;
 
-  // The parent decides what to do with these events (e.g. dispatch to the store).
-  // Do not dispatch here as well, or a favorite toggle runs twice and cancels out.
   @Output() addToCart = new EventEmitter<ProductCardEvent>();
   @Output() toggleFavorite = new EventEmitter<ProductCardEvent>();
 

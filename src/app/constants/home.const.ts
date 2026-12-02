@@ -1,15 +1,11 @@
 import { HeroSlide } from '@app/models/home.models';
 
-/** Autoplay interval of the hero slider. */
 export const HERO_SLIDE_INTERVAL_MS = 7000;
 
-/** Minimum horizontal swipe distance that switches a hero slide. */
 export const HERO_SWIPE_THRESHOLD_PX = 40;
 
-/** Share of the hero that must be visible for autoplay to keep running. */
 export const HERO_VISIBILITY_THRESHOLD = 0.15;
 
-/** How many products the home page sliders request. */
 export const HOME_SLIDER_LIMIT = 12;
 
 export const HOME_SEO = {

@@ -2,68 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-
-export interface OrderItem {
-  variation_id: number;
-  product_name: string;
-  sku: string;
-  quantity: number;
-  price: string;
-  subtotal: string;
-  image?: { id: number; src: string };
-  attributes?: Record<string, string>;
-}
-
-export interface Order {
-  id: number;
-  status: string;
-  created_at: string;
-  total: string;
-  currency: string;
-  customer_name: string;
-  phone: string;
-  telegram: string | null;
-  city: string;
-  warehouse: string;
-  comment: string | null;
-  certificate: string | null;
-  ttn: string | null;
-  cancel_reason: string | null;
-  items: OrderItem[];
-}
-
-export interface OrdersFilters {
-  search?: string;
-  status?: string;
-  page?: number;
-  per_page?: number;
-}
-
-export interface OrdersResponse {
-  orders: Order[];
-  total: number;
-  totalPages: number;
-}
-
-export interface PatchOrderDto {
-  customer_name?: string;
-  phone?: string;
-  telegram?: string;
-  city?: string;
-  warehouse?: string;
-  comment?: string;
-}
-
-export interface CreateOrderDto {
-  customer_name: string;
-  phone: string;
-  telegram?: string;
-  city?: string;
-  warehouse?: string;
-  items: { variation_id: number; quantity: number }[];
-  certificate?: string | null;
-  comment?: string | null;
-}
+import {
+  CreateOrderDto,
+  Order,
+  OrdersFilters,
+  OrdersResponse,
+  PatchOrderDto,
+} from '@models/order.models';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {

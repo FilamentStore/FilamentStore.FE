@@ -17,7 +17,6 @@ export class CategoryNavComponent {
   private router = inject(Router);
   private store = inject(Store);
 
-  // Loaded once at app start by ConfigEffects; no separate request here.
   readonly categories = this.store.selectSignal(selectCategories);
 
   private readonly routeChange$ = this.router.events.pipe(

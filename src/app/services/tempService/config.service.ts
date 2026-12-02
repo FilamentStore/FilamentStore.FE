@@ -8,6 +8,7 @@ import {
   SimpleAttributeOption,
   WcCategory,
 } from '@models/config.models';
+import { PricingConfigResponse } from '@models/pricing.models';
 
 export interface StoredConfig {
   colors: ColorValue[];
@@ -56,6 +57,10 @@ export class ConfigService {
 
   deleteCategory(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/config/categories/${id}`);
+  }
+
+  getPricing(): Observable<PricingConfigResponse> {
+    return this.http.get<PricingConfigResponse>(`${this.base}/config/pricing`);
   }
 
   // ─── Brands ───────────────────────────────────────────────────────

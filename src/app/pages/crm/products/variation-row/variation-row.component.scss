@@ -193,6 +193,16 @@ td {
   }
 }
 
+.col-price .inline-field {
+  width: 120px;
+}
+
+.inline-field--inherited ::ng-deep input::placeholder {
+  font-style: italic;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
 .col-stock {
   white-space: nowrap;
 }

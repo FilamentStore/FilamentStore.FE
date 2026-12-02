@@ -23,6 +23,10 @@ import {
   WcCategory,
 } from '@app/models/product.models';
 import { ProductsService } from '@app/services/tempService/products.service';
+import {
+  PRODUCT_STATUS_FILTER_OPTIONS,
+  PRODUCTS_LIST_COLUMNS,
+} from '@constants/crm/products.const';
 
 @Component({
   selector: 'app-products-list',
@@ -63,14 +67,7 @@ export class ProductsListComponent implements OnInit {
 
   readonly confirmDeleteId = signal<number | null>(null);
 
-  readonly displayedColumns = [
-    'image',
-    'name',
-    'brand',
-    'variations',
-    'status',
-    'actions',
-  ];
+  readonly displayedColumns = PRODUCTS_LIST_COLUMNS;
 
   readonly filterForm = new FormGroup({
     search: new FormControl(''),
@@ -78,12 +75,7 @@ export class ProductsListComponent implements OnInit {
     category_id: new FormControl<number | null>(null),
   });
 
-  readonly statusOptions = [
-    { value: '', label: 'Всі статуси' },
-    { value: 'publish', label: 'Активні' },
-    { value: 'draft', label: 'Чернетки' },
-    { value: 'private', label: 'Приховані' },
-  ];
+  readonly statusOptions = PRODUCT_STATUS_FILTER_OPTIONS;
 
   ngOnInit(): void {
     this.loadCategories();

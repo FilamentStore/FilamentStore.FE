@@ -8,8 +8,6 @@ $header-h-tablet: 70px;
 .hero {
   position: relative;
   width: 100%;
-  // svh = height with the mobile browser bars shown. Unlike dvh it does not change
-  // while scrolling, so the page below the hero no longer jumps.
   height: 100vh;
   height: 100svh;
   margin-block-start: -#{$header-h-mobile};
@@ -31,23 +29,17 @@ $header-h-tablet: 70px;
     pointer-events: none;
     transition: opacity 0.9s ease;
     overflow: hidden;
-    // Own compositor layer: the cross-fade no longer repaints the whole slide
-    // (blur, drop-shadow, big images) on every frame.
     will-change: opacity;
 
     @include on-tablet {
       padding-block-start: $header-h-tablet;
     }
 
-    // The outgoing slide hides its text quickly, so two titles never overlap
-    // while the backgrounds cross-fade.
     &:not(.hero__slide--active) .hero__content {
       opacity: 0;
       transition: opacity 0.25s ease;
     }
 
-    // Blobs stay rendered on every slide (no display toggle, no layer rebuild on
-    // switch); only the active slide's blobs move.
     &:not(.hero__slide--active) .hero__blob {
       animation-play-state: paused;
     }
@@ -229,7 +221,6 @@ $header-h-tablet: 70px;
       }
     }
 
-    // WOOD – brown
     &--wood {
       background: linear-gradient(135deg, #0f0a05 0%, #1e1409 100%);
       --hero-decor-main: rgba(200, 160, 90, 0.18);
@@ -665,9 +656,6 @@ $header-h-tablet: 70px;
   }
 }
 
-// ── Paused / reduced motion ───────────────────────────────────────────────────
-
-// Hero scrolled out of view or tab hidden: stop the ambient blob animation.
 .hero--paused .hero__blob {
   animation-play-state: paused;
 }

@@ -19,6 +19,8 @@ import {
   SimpleAttributeOption,
 } from '@app/models/config.models';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { SelectOption } from '@models/crm/common.models';
+import { AttrBlockDialogData } from '@models/crm/configuration.models';
 
 @Component({
   selector: 'app-attr-block-dialog',
@@ -44,14 +46,7 @@ import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
   `,
 })
 export class AttrBlockDialogComponent {
-  readonly data = inject<{ message: string; labels: string[] }>(
-    MAT_DIALOG_DATA,
-  );
-}
-
-interface AttributeOption {
-  label: string;
-  value: string;
+  readonly data = inject<AttrBlockDialogData>(MAT_DIALOG_DATA);
 }
 
 @Component({
@@ -85,7 +80,7 @@ export class TabAttributesComponent {
   private dialog = inject(MatDialog);
   readonly configs = ATTRIBUTE_CONFIGS;
 
-  getConfiguredValues(config: AttributeConfig): AttributeOption[] {
+  getConfiguredValues(config: AttributeConfig): SelectOption[] {
     if (config.type === 'color') {
       return this.colorsList.map(color => ({
         label: color.name,

@@ -9,12 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@app/services/auth/auth.service';
 import { ROUTES } from '@app/constants/app.routes.const';
-
-const ERROR_MESSAGES: Record<string, string> = {
-  bad_request: 'Перевірте правильність заповнення полів',
-  email_exists: 'Цей email вже зареєстрований',
-  server_error: 'Помилка сервера, спробуйте пізніше',
-};
+import { REGISTER_ERROR_MESSAGES } from '@constants/crm/auth.const';
 
 @Component({
   selector: 'app-register',
@@ -76,7 +71,8 @@ export class RegisterComponent {
       },
       error: (err: HttpErrorResponse) => {
         this.error.set(
-          ERROR_MESSAGES[err.error?.code] ?? 'Не вдалося зареєструватись',
+          REGISTER_ERROR_MESSAGES[err.error?.code] ??
+            'Не вдалося зареєструватись',
         );
         this.loading.set(false);
       },

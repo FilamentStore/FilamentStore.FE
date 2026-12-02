@@ -1,6 +1,4 @@
-﻿export interface UsageTrackedValue {
-  usageCount?: number;
-}
+import { UsageTrackedValue } from '@models/crm/configuration.models';
 
 export function isValueUsed(item: UsageTrackedValue): boolean {
   return (item.usageCount ?? 0) > 0;
