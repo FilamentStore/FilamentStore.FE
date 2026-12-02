@@ -169,22 +169,23 @@
     width: 60px;
   }
   .col-combo {
-    min-width: 200px;
+    width: auto;
+    min-width: 320px;
   }
   .col-slug {
     min-width: 170px;
   }
   .col-price {
-    width: 130px;
+    width: 104px;
   }
   .col-stock {
-    width: 130px;
+    width: 84px;
   }
   .col-sku {
     width: 130px;
   }
   .col-box-qty {
-    width: 68px;
+    width: 56px;
     text-align: center;
 
     .col-icon {
@@ -196,10 +197,10 @@
     }
   }
   .col-status {
-    width: 80px;
+    width: 64px;
   }
   .col-actions {
-    width: 60px;
+    width: 92px;
   }
 }
 

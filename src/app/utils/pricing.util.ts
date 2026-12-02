@@ -3,14 +3,15 @@ import {
   PriceTierField,
   ResolvedTierPrice,
   TierPriceFields,
+  TierPriceValue,
 } from '@app/models/pricing.models';
 
-function isSet(value: string | null | undefined): value is string {
-  return value !== null && value !== undefined && value.trim() !== '';
+export function isTierPriceSet(value: TierPriceValue): boolean {
+  return value !== null && value !== undefined && String(value).trim() !== '';
 }
 
-function toNumber(value: string | null | undefined): number {
-  const n = isSet(value) ? Number(value) : NaN;
+function toNumber(value: TierPriceValue): number {
+  const n = isTierPriceSet(value) ? Number(value) : NaN;
 
   return Number.isFinite(n) ? n : 0;
 }
@@ -27,7 +28,7 @@ export function resolveTierPrices(
 
   return sortedTiers(tiers).map(tier => {
     const raw = v[tier.field];
-    const own = tier.field === 'regular_price' || isSet(raw);
+    const own = tier.field === 'regular_price' || isTierPriceSet(raw);
     const price = own ? toNumber(raw) : previous;
 
     previous = price;
@@ -150,7 +151,7 @@ export function validateTierPrices(
   for (const tier of sortedTiers(tiers)) {
     const raw = v[tier.field];
 
-    if (!isSet(raw)) continue;
+    if (!isTierPriceSet(raw)) continue;
 
     const price = Number(raw);
 

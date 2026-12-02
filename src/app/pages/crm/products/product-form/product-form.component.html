@@ -8,25 +8,27 @@
       <h1>{{ isEditMode() ? 'Редагувати продукт' : 'Новий продукт' }}</h1>
     </div>
 
-    <div class="header-actions">
-      <button mat-stroked-button type="button" (click)="cancel()">
-        Скасувати
-      </button>
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        (click)="save()"
-        [disabled]="saving()"
-      >
-        @if (saving()) {
-          <mat-spinner diameter="18" />
-        } @else {
-          <mat-icon>save</mat-icon>
-        }
-        {{ saving() ? 'Збереження...' : 'Зберегти' }}
-      </button>
-    </div>
+    @if (!isVariationsTab()) {
+      <div class="header-actions">
+        <button mat-stroked-button type="button" (click)="cancel()">
+          Скасувати
+        </button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="save()"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <mat-spinner diameter="18" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          {{ saving() ? 'Збереження...' : 'Зберегти' }}
+        </button>
+      </div>
+    }
   </div>
 
   <mat-card class="form-card">

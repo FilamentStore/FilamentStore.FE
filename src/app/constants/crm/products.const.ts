@@ -30,3 +30,5 @@ export const PRODUCTS_LIST_COLUMNS = [
   'status',
   'actions',
 ];
+
+export const PRODUCT_FORM_VARIATIONS_TAB_INDEX = 2;

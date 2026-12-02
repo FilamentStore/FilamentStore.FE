@@ -8,6 +8,7 @@
   computed,
   inject,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
@@ -86,6 +87,59 @@ export class TabVariationsComponent implements OnChanges {
 
   private readonly dirtyIds = signal(new Set<number>());
   readonly hasDirtyVariations = computed(() => this.dirtyIds().size > 0);
+  readonly dirtyCount = computed(() => this.dirtyIds().size);
+
+  private readonly rows = viewChildren(VariationRowComponent);
+  readonly savingAll = signal(false);
+  private batch: {
+    pending: Set<number>;
+    saved: number;
+    failed: number;
+  } | null = null;
+
+  saveAll(): void {
+    if (this.savingAll()) return;
+
+    const dirtyRows = this.rows().filter(row => row.isDirty());
+
+    if (!dirtyRows.length) return;
+
+    this.batch = {
+      pending: new Set(dirtyRows.map(row => row.variation.id)),
+      saved: 0,
+      failed: 0,
+    };
+    this.savingAll.set(true);
+
+    for (const row of dirtyRows) {
+      if (!row.save()) this.settleBatch(row.variation.id, false);
+    }
+  }
+
+  private isInBatch(variationId: number): boolean {
+    return !!this.batch?.pending.has(variationId);
+  }
+
+  private settleBatch(variationId: number, ok: boolean): void {
+    if (!this.batch?.pending.delete(variationId)) return;
+
+    if (ok) this.batch.saved++;
+    else this.batch.failed++;
+
+    if (this.batch.pending.size > 0) return;
+
+    const { saved, failed } = this.batch;
+
+    this.batch = null;
+    this.savingAll.set(false);
+    this.snackBar.open(
+      failed
+        ? `Збережено: ${saved}. Не збережено: ${failed} — перевірте підсвічені поля`
+        : `Збережено варіацій: ${saved}`,
+      'OK',
+      { duration: failed ? 6000 : 3000 },
+    );
+  }
 
   onVariationDirtyChange(variationId: number, dirty: boolean): void {
     this.dirtyIds.update(set => {
@@ -406,24 +460,31 @@ export class TabVariationsComponent implements OnChanges {
             ),
           );
           event.done?.({ ok: true, variation: updatedVariation });
+          this.settleBatch(event.variationId, true);
         },
         error: err => {
           const tierError = parseInvalidPriceTiers(err);
+          const inBatch = this.isInBatch(event.variationId);
 
-          if (tierError) {
-            event.done?.({
-              ok: false,
-              field: tierError.field,
-              message: tierError.message,
-            });
-            this.snackBar.open(tierError.message, 'OK', { duration: 6000 });
+          event.done?.(
+            tierError
+              ? {
+                  ok: false,
+                  field: tierError.field,
+                  message: tierError.message,
+                }
+              : { ok: false },
+          );
+
+          if (inBatch) {
+            this.settleBatch(event.variationId, false);
 
             return;
           }
 
-          event.done?.({ ok: false });
           this.snackBar.open(
-            apiErrorMessage(err, 'Не вдалося зберегти варіацію'),
+            tierError?.message ??
+              apiErrorMessage(err, 'Не вдалося зберегти варіацію'),
             'OK',
             { duration: 6000 },
           );

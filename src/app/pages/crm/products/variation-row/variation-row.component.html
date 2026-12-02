@@ -53,20 +53,18 @@
     <mat-form-field
       appearance="outline"
       class="inline-field"
-      [class.inline-field--inherited]="
-        tier.field !== 'regular_price' && !priceControl(tier.field).value
-      "
-      [matTooltip]="priceError(tier.field)"
-      [matTooltipDisabled]="!priceError(tier.field)"
-      matTooltipClass="price-error-tooltip"
+      [class.inline-field--inherited]="!!priceHints()[tier.field].hint"
+      [matTooltip]="priceTooltip(tier.field)"
+      [matTooltipDisabled]="!priceTooltip(tier.field)"
       matTooltipPosition="above"
     >
       <input
         matInput
         [formControl]="priceControl(tier.field)"
-        [placeholder]="placeholders()[tier.field]"
+        [placeholder]="priceHints()[tier.field].placeholder"
         [attr.aria-label]="'Ціна ' + tier.label"
         type="number"
+        (wheel)="$any($event.target).blur()"
         min="0"
       />
       <span matTextSuffix>₴</span>
@@ -80,6 +78,7 @@
       matInput
       [formControl]="form.controls.stock_quantity"
       type="number"
+      (wheel)="$any($event.target).blur()"
       min="0"
     />
   </mat-form-field>
@@ -101,6 +100,7 @@
       matInput
       [formControl]="form.controls.box_qty"
       type="number"
+      (wheel)="$any($event.target).blur()"
       min="1"
       placeholder="—"
     />

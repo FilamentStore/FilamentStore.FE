@@ -44,7 +44,10 @@ import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
-import { DEFAULT_PRODUCT_ATTRIBUTES } from '@constants/crm/products.const';
+import {
+  DEFAULT_PRODUCT_ATTRIBUTES,
+  PRODUCT_FORM_VARIATIONS_TAB_INDEX,
+} from '@constants/crm/products.const';
 
 @Component({
   selector: 'app-product-form',
@@ -79,6 +82,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   readonly productId = signal<number | null>(null);
   readonly isEditMode = computed(() => this.productId() !== null);
   readonly activeTabIndex = signal(0);
+  readonly isVariationsTab = computed(
+    () => this.activeTabIndex() === PRODUCT_FORM_VARIATIONS_TAB_INDEX,
+  );
 
   readonly loading = signal(false);
   readonly saving = signal(false);

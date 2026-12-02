@@ -119,7 +119,8 @@ td {
   border-bottom: 1px dashed var(--border-color, #e0e0e0);
   background: transparent;
   outline: none;
-  width: 140px;
+  flex: 1;
+  min-width: 0;
   padding: 0 2px;
   font-family: monospace;
   transition:
@@ -185,16 +186,16 @@ td {
   }
 
   &--sm {
-    width: 70px;
+    width: 64px;
   }
 
   &--xs {
-    width: 54px;
+    width: 46px;
   }
 }
 
 .col-price .inline-field {
-  width: 120px;
+  width: 70px;
 }
 
 .inline-field--inherited ::ng-deep input::placeholder {
@@ -257,4 +258,15 @@ td {
 
 .has-changes {
   box-shadow: inset 3px 0 0 #ff9800;
+}
+
+.inline-field ::ng-deep input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }

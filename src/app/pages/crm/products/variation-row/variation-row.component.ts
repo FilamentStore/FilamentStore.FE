@@ -9,7 +9,7 @@
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '@app/components/confirm-dialog/confirm-dialog.component';
 import {
@@ -112,9 +112,7 @@ export class VariationRowComponent implements OnInit {
     status: new FormControl<'publish' | 'private'>('publish'),
   });
 
-  private readonly priceValues = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue(),
-  });
+  private readonly priceValues = signal(this.form.getRawValue());
 
   readonly priceColumns = computed(() => {
     const tiers = this.tiers();
@@ -132,35 +130,47 @@ export class VariationRowComponent implements OnInit {
         ];
   });
 
-  readonly placeholders = computed<Record<PriceTierField, string>>(() => {
+  readonly priceHints = computed<
+    Record<PriceTierField, { placeholder: string; hint: string }>
+  >(() => {
     const v = this.priceValues();
     const tiers = this.tiers();
     const resolved = resolveTierPrices(
       {
-        regular_price: v.regular_price ?? '',
-        price_10: v.price_10 ?? '',
-        price_100: v.price_100 ?? '',
+        regular_price: v.regular_price,
+        price_10: v.price_10,
+        price_100: v.price_100,
       },
       tiers,
     );
-    const result: Record<PriceTierField, string> = {
-      regular_price: '0.00',
-      price_10: '—',
-      price_100: '—',
+    const result: Record<
+      PriceTierField,
+      { placeholder: string; hint: string }
+    > = {
+      regular_price: { placeholder: '0', hint: '' },
+      price_10: { placeholder: '—', hint: '' },
+      price_100: { placeholder: '—', hint: '' },
     };
-    let lastOwnLabel = tiers[0]?.label.replace(/\s*шт\.?\s*$/u, '') ?? '';
+    let lastOwnLabel = tiers[0]?.label ?? '';
 
     for (const r of resolved) {
       if (r.isOwn) {
-        lastOwnLabel = r.tier.label.replace(/\s*шт\.?\s*$/u, '');
+        lastOwnLabel = r.tier.label;
         continue;
       }
 
-      result[r.tier.field] = `${r.price} (як ${lastOwnLabel})`;
+      result[r.tier.field] = {
+        placeholder: `= ${r.price}`,
+        hint: `Не заповнено: діє ціна як для ${lastOwnLabel} — ${r.price} ₴`,
+      };
     }
 
     return result;
   });
+
+  priceTooltip(field: PriceTierField): string {
+    return this.priceError(field) || this.priceHints()[field].hint;
+  }
 
   ngOnInit(): void {
     this.patchFromVariation(this.variation);
@@ -168,6 +178,7 @@ export class VariationRowComponent implements OnInit {
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
+        this.priceValues.set(this.form.getRawValue());
         this.isDirty.set(true);
         this.dirtyChange.emit(true);
         this.validatePrices();
@@ -207,10 +218,10 @@ export class VariationRowComponent implements OnInit {
     input.click();
   }
 
-  save(): void {
+  save(): boolean {
     this.validatePrices();
 
-    if (this.form.invalid || this.saving()) return;
+    if (this.form.invalid || this.saving()) return false;
 
     this.saving.set(true);
     const value = this.form.getRawValue();
@@ -219,9 +230,9 @@ export class VariationRowComponent implements OnInit {
       variationId: this.variation.id,
       variation: {
         custom_name: value.custom_name ?? '',
-        regular_price: value.regular_price ?? '',
-        price_10: value.price_10?.toString().trim() ?? '',
-        price_100: value.price_100?.toString().trim() ?? '',
+        regular_price: this.priceText(value.regular_price),
+        price_10: this.priceText(value.price_10),
+        price_100: this.priceText(value.price_100),
         stock_quantity: value.stock_quantity ?? 0,
         sku: value.sku || this.generateSku(),
         weight: value.weight ?? '',
@@ -230,6 +241,8 @@ export class VariationRowComponent implements OnInit {
       },
       done: result => this.onSaveDone(result),
     });
+
+    return true;
   }
 
   openDeleteDialog(): void {
@@ -297,7 +310,12 @@ export class VariationRowComponent implements OnInit {
       },
       { emitEvent: false },
     );
+    this.priceValues.set(this.form.getRawValue());
     this.clearTierErrors();
+  }
+
+  private priceText(value: string | number | null | undefined): string {
+    return value === null || value === undefined ? '' : String(value).trim();
   }
 
   private validatePrices(): void {

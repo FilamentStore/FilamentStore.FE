@@ -12,10 +12,12 @@ export interface PricingConfigResponse {
   tiers: PriceTier[];
 }
 
+export type TierPriceValue = string | number | null | undefined;
+
 export interface TierPriceFields {
-  regular_price: string;
-  price_10?: string | null;
-  price_100?: string | null;
+  regular_price: TierPriceValue;
+  price_10?: TierPriceValue;
+  price_100?: TierPriceValue;
 }
 
 export interface ResolvedTierPrice {
