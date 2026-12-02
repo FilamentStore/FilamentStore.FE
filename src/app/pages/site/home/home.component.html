@@ -1,5 +1,7 @@
 <section
+  #hero
   class="hero"
+  [class.hero--paused]="heroPaused()"
   (touchstart)="onTouchStart($event)"
   (touchend)="onTouchEnd($event)"
 >
@@ -7,6 +9,7 @@
     <div
       class="hero__slide hero__slide--{{ slide.material.toLowerCase() }}"
       [class.hero__slide--active]="activeIndex() === i"
+      [attr.aria-hidden]="activeIndex() !== i"
     >
       <div class="hero__blob hero__blob--1"></div>
       <div class="hero__blob hero__blob--2"></div>
@@ -38,14 +41,25 @@
         <img
           class="hero__visual-image"
           [src]="slide.image"
-          [alt]="slide.material"
+          alt=""
+          decoding="async"
+          [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
         />
       </div>
 
       <div class="hero__content">
-        <h1 class="hero__title">{{ slide.title }}</h1>
+        @if (i === 0) {
+          <h1 class="hero__title">{{ slide.title }}</h1>
+        } @else {
+          <h2 class="hero__title">{{ slide.title }}</h2>
+        }
         <p class="hero__desc">{{ slide.description }}</p>
-        <a class="hero__cta" [routerLink]="slide.ctaLink">{{ slide.cta }}</a>
+        <a
+          class="hero__cta"
+          [routerLink]="slide.ctaLink"
+          [attr.tabindex]="activeIndex() === i ? null : -1"
+          >{{ slide.cta }}</a
+        >
       </div>
 
       <div class="hero__watermark" aria-hidden="true">FILAMENT</div>
@@ -56,7 +70,9 @@
     @for (slide of slides; track slide.material; let i = $index) {
       <button
         class="hero__dot"
+        type="button"
         [class.hero__dot--active]="activeIndex() === i"
+        [attr.aria-current]="activeIndex() === i"
         (click)="goTo(i)"
         [attr.aria-label]="'Слайд ' + (i + 1)"
       ></button>
@@ -66,21 +82,21 @@
 
 <app-products-slider
   title="Найновіше"
-  [items]="newArrivals"
-  [loading]="newArrivalsLoading"
+  [items]="newArrivals()"
+  [loading]="newArrivalsLoading()"
   (addToCart)="onAddToCart($event)"
   (toggleFavorite)="onToggleFavorite($event)"
 />
 
 <app-categories-carousel
-  [categories]="categories"
-  [loading]="categoriesLoading"
+  [categories]="categories()"
+  [loading]="categoriesLoading()"
 />
 
 <app-products-slider
   title="Часто обирають"
-  [items]="saleItems"
-  [loading]="saleLoading"
+  [items]="popularItems()"
+  [loading]="popularLoading()"
   (addToCart)="onAddToCart($event)"
   (toggleFavorite)="onToggleFavorite($event)"
 />

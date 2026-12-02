@@ -2,7 +2,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   ViewChild,
   computed,
   inject,
@@ -26,6 +25,9 @@ import {
   debounceTime,
   distinctUntilChanged,
   filter,
+  fromEvent,
+  map,
+  startWith,
   switchMap,
   catchError,
   of,
@@ -105,6 +107,18 @@ export class HeaderComponent {
         this.closeDropdown();
       });
 
+    // A plain (non-Angular) passive listener: unlike @HostListener it does not run
+    // change detection on every scroll event. The signal only changes, and so only
+    // re-renders, when the "at top" state actually flips.
+    fromEvent(window, 'scroll', { passive: true })
+      .pipe(
+        map(() => window.scrollY < 10),
+        startWith(window.scrollY < 10),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe(atTop => this.isAtTop.set(atTop));
+
     this.search$
       .pipe(
         debounceTime(300),
@@ -129,11 +143,6 @@ export class HeaderComponent {
         this.searchLoading.set(false);
         if (response) this.searchResults.set(response.products.slice(0, 6));
       });
-  }
-
-  @HostListener('window:scroll')
-  onScroll(): void {
-    this.isAtTop.set(window.scrollY < 10);
   }
 
   toggleSearch(): void {

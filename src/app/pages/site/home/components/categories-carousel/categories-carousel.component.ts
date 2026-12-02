@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WcCategory } from '@app/models/config.models';
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
@@ -9,6 +9,7 @@ import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
   imports: [RouterLink, SkeletonComponent],
   templateUrl: './categories-carousel.component.html',
   styleUrl: './categories-carousel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoriesCarouselComponent {
   @Input() categories: WcCategory[] = [];

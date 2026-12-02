@@ -8,7 +8,10 @@ $header-h-tablet: 70px;
 .hero {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  // svh = height with the mobile browser bars shown. Unlike dvh it does not change
+  // while scrolling, so the page below the hero no longer jumps.
+  height: 100vh;
+  height: 100svh;
   margin-block-start: -#{$header-h-mobile};
   overflow: hidden;
 
@@ -28,18 +31,31 @@ $header-h-tablet: 70px;
     pointer-events: none;
     transition: opacity 0.9s ease;
     overflow: hidden;
+    // Own compositor layer: the cross-fade no longer repaints the whole slide
+    // (blur, drop-shadow, big images) on every frame.
+    will-change: opacity;
 
     @include on-tablet {
       padding-block-start: $header-h-tablet;
+    }
+
+    // The outgoing slide hides its text quickly, so two titles never overlap
+    // while the backgrounds cross-fade.
+    &:not(.hero__slide--active) .hero__content {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    // Blobs stay rendered on every slide (no display toggle, no layer rebuild on
+    // switch); only the active slide's blobs move.
+    &:not(.hero__slide--active) .hero__blob {
+      animation-play-state: paused;
     }
 
     &--active {
       opacity: 1;
       pointer-events: auto;
 
-      .hero__tag {
-        animation: fadeUp 0.55s ease both 0.05s;
-      }
       .hero__title {
         animation: fadeUp 0.6s ease both 0.18s;
       }
@@ -51,24 +67,6 @@ $header-h-tablet: 70px;
       }
       .hero__watermark {
         animation: fadeIn 1.4s ease both 0.2s;
-      }
-      .hero__blob--1,
-      .hero__blob--2,
-      .hero__blob--3 {
-        display: block;
-        filter: blur(32px);
-      }
-      .hero__blob--1 {
-        will-change: transform;
-        animation: float1 7s ease-in-out infinite;
-      }
-      .hero__blob--2 {
-        will-change: transform;
-        animation: float2 9s ease-in-out infinite 1.2s;
-      }
-      .hero__blob--3 {
-        will-change: transform;
-        animation: float3 8s ease-in-out infinite 2.5s;
       }
     }
 
@@ -87,9 +85,6 @@ $header-h-tablet: 70px;
       }
       .hero__blob--3 {
         background: rgba(0, 210, 180, 0.15);
-      }
-      .hero__tag {
-        color: #22a794;
       }
       .hero__cta {
         background: #22a794;
@@ -149,9 +144,6 @@ $header-h-tablet: 70px;
       }
       .hero__blob--3 {
         background: rgba(147, 51, 234, 0.15);
-      }
-      .hero__tag {
-        color: #4b9ef5;
       }
       .hero__cta {
         background: #4b9ef5;
@@ -237,7 +229,7 @@ $header-h-tablet: 70px;
       }
     }
 
-    // TPU – purple
+    // WOOD – brown
     &--wood {
       background: linear-gradient(135deg, #0f0a05 0%, #1e1409 100%);
       --hero-decor-main: rgba(200, 160, 90, 0.18);
@@ -252,9 +244,6 @@ $header-h-tablet: 70px;
       }
       .hero__blob--3 {
         background: rgba(140, 88, 18, 0.14);
-      }
-      .hero__tag {
-        color: #c8922a;
       }
       .hero__cta {
         background: #c8922a;
@@ -430,14 +419,17 @@ $header-h-tablet: 70px;
   // ── Blobs ─────────────────────────────────────────────────────────────────
 
   &__blob {
-    display: none;
+    display: block;
     position: absolute;
     border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%;
     z-index: 1;
     pointer-events: none;
+    filter: blur(32px);
+    will-change: transform;
   }
 
   &__blob--1 {
+    animation: float1 7s ease-in-out infinite;
     width: clamp(200px, 32vw, 480px);
     height: clamp(200px, 32vw, 480px);
     top: 5%;
@@ -445,6 +437,7 @@ $header-h-tablet: 70px;
   }
 
   &__blob--2 {
+    animation: float2 9s ease-in-out infinite 1.2s;
     width: clamp(150px, 22vw, 320px);
     height: clamp(150px, 22vw, 320px);
     top: 45%;
@@ -453,6 +446,7 @@ $header-h-tablet: 70px;
   }
 
   &__blob--3 {
+    animation: float3 8s ease-in-out infinite 2.5s;
     width: clamp(80px, 12vw, 180px);
     height: clamp(80px, 12vw, 180px);
     bottom: 12%;
@@ -554,14 +548,16 @@ $header-h-tablet: 70px;
 
 @media (max-width: 767px) {
   .hero {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     height: auto;
     touch-action: pan-y;
     user-select: none;
   }
 
   .hero__slide {
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     align-items: flex-start;
   }
 
@@ -661,17 +657,32 @@ $header-h-tablet: 70px;
     width: 5%;
   }
 
-  .hero__slide--tpu .hero__decor--main {
-    top: 4%;
-    left: -18%;
-    width: 132%;
-  }
-
   .hero__watermark {
     font-size: clamp(24px, 6vw, 44px);
     right: 50%;
     bottom: 18px;
     transform: translateX(50%);
+  }
+}
+
+// ── Paused / reduced motion ───────────────────────────────────────────────────
+
+// Hero scrolled out of view or tab hidden: stop the ambient blob animation.
+.hero--paused .hero__blob {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__blob,
+  .hero__slide--active .hero__title,
+  .hero__slide--active .hero__desc,
+  .hero__slide--active .hero__cta,
+  .hero__slide--active .hero__watermark {
+    animation: none;
+  }
+
+  .hero__slide {
+    transition-duration: 0.2s;
   }
 }
 

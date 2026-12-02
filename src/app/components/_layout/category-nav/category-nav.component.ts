@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
-import { filter, map, startWith, catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { CategoriesService } from '@app/services/tempService/categories.service';
+import { filter, map, startWith } from 'rxjs/operators';
+import { Store } from '@ngrx/store';
+import { selectCategories } from '@store/config/config.selectors';
 
 @Component({
   selector: 'app-category-nav',
@@ -11,15 +11,14 @@ import { CategoriesService } from '@app/services/tempService/categories.service'
   imports: [RouterLink],
   templateUrl: './category-nav.component.html',
   styleUrl: './category-nav.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryNavComponent {
   private router = inject(Router);
-  private categoriesService = inject(CategoriesService);
+  private store = inject(Store);
 
-  readonly categories = toSignal(
-    this.categoriesService.getCategories().pipe(catchError(() => of([]))),
-    { initialValue: [] },
-  );
+  // Loaded once at app start by ConfigEffects; no separate request here.
+  readonly categories = this.store.selectSignal(selectCategories);
 
   private readonly routeChange$ = this.router.events.pipe(
     filter(e => e instanceof NavigationEnd),
