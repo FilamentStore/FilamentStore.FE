@@ -1,183 +1,94 @@
-<header class="header uppercase" [class.header--transparent]="isTransparent">
-  <div class="header-left">
-    <div class="header-logo">
-      <a routerLink="/" class="logo-link">
-        <img
-          class="nav-img"
-          [src]="
-            isTransparent
-              ? 'assets/icons/logo-dark.svg'
-              : 'assets/icons/logo-light.svg'
-          "
-          alt="Logo"
-        />
-      </a>
-    </div>
+<header class="header" [class.header--transparent]="isTransparent">
+  <a routerLink="/" class="header-logo" aria-label="JABO — на головну">
+    <img class="header-logo__icon" src="assets/icons/favicon-jabo.png" alt="" />
+    <span class="header-logo__text">
+      <span class="header-logo__name">JA<span>BO</span></span>
+      <span class="header-logo__sub">3D FilamentStore</span>
+    </span>
+  </a>
 
-    <div class="header-nav">
-      <nav class="nav">
-        <ul class="nav-list">
-          <li>
-            <a
-              routerLink="/"
-              routerLinkActive="is-active"
-              [routerLinkActiveOptions]="{ exact: true }"
-              class="nav-link"
-            >
-              Головна
-            </a>
-          </li>
-          <li>
-            <a
-              routerLink="/catalog"
-              routerLinkActive="is-active"
-              class="nav-link"
-            >
-              Каталог
-            </a>
-          </li>
-          <li>
-            <a
-              routerLink="/about"
-              routerLinkActive="is-active"
-              class="nav-link"
-            >
-              Про нас
-            </a>
-          </li>
-          <li>
-            <a
-              routerLink="/shipping"
-              routerLinkActive="is-active"
-              class="nav-link"
-            >
-              Доставка
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </div>
+  <nav class="header-nav" aria-label="Головна навігація">
+    <ul class="nav-list">
+      @for (link of navLinks; track link.path) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            class="nav-link"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      }
+      <li>
+        <button type="button" class="nav-link" (click)="scrollToContacts()">
+          Контакти
+        </button>
+      </li>
+    </ul>
+  </nav>
 
   <div class="header-icons">
-    <a
-      class="header-phone"
-      href="tel:0684170468"
-      aria-label="Зателефонувати нам"
-    >
-      <div class="header-phone__number-wrap">
-        <span class="header-phone__label">для зв'язку</span>
-        <span class="header-phone__number">068 417 04 68</span>
-      </div>
+    <a class="header-phone" href="tel:+380684170468">
       <span class="header-phone__icon" aria-hidden="true"></span>
-    </a>
-
-    <div class="header-search__wrap">
-      <div class="header-search" [class.header-search--open]="isSearchOpen">
-        <div class="header-search__input-wrap">
-          <input
-            #searchInput
-            class="header-search__input input-field__control"
-            type="search"
-            placeholder="Пошук..."
-            aria-label="Глобальний пошук"
-            (blur)="onSearchBlur($event)"
-            (input)="onSearchInput($event)"
-          />
-        </div>
-        <button
-          class="header-search__btn"
-          (click)="toggleSearch()"
-          [attr.aria-label]="isSearchOpen ? 'Закрити пошук' : 'Відкрити пошук'"
-        >
-          <span class="header-search__icon" aria-hidden="true"></span>
-        </button>
-      </div>
-
-      @if (isSearchOpen && (searchLoading() || searchQuery().length >= 2)) {
-        <div class="header-search__dropdown">
-          @if (searchLoading()) {
-            <app-skeleton variant="search-results" [count]="3" />
-          } @else if (searchResults().length === 0) {
-            <p class="header-search__drop-empty">Нічого не знайдено</p>
-          } @else {
-            @for (product of searchResults(); track product.id) {
-              <button
-                class="header-search__drop-item"
-                (mousedown)="goToProduct(product.id)"
-              >
-                @if (product.images[0]) {
-                  <img
-                    class="header-search__drop-img"
-                    [src]="product.images[0].src"
-                    [alt]="product.name"
-                  />
-                } @else {
-                  <div
-                    class="header-search__drop-img header-search__drop-img--empty"
-                  ></div>
-                }
-                <span class="header-search__drop-name">{{ product.name }}</span>
-                @if (product.brand) {
-                  <span class="header-search__drop-brand">{{
-                    product.brand
-                  }}</span>
-                }
-              </button>
-            }
-          }
-        </div>
-      }
-    </div>
-
-    <a
-      routerLink="/crm/auth/login"
-      routerLinkActive="icon-account--active"
-      class="icon-account"
-      [class.icon-account--logged-in]="isLoggedIn()"
-      [attr.aria-label]="isLoggedIn() ? 'Мій кабінет' : 'Go to Account'"
-    >
-      <span class="icon-img icon-img--account" aria-hidden="true"></span>
-      <span class="icon-account__label">{{
-        isLoggedIn() ? 'Кабінет' : 'Увійти'
-      }}</span>
+      068 417 04 68
     </a>
 
     <a
       routerLink="/favorites"
-      routerLinkActive="icon--active"
-      class="icon"
-      aria-label="Go to Favorites"
+      routerLinkActive="is-current"
+      class="icon-circle"
+      aria-label="Обране"
     >
-      <span class="icon-img icon-img--favorite" aria-hidden="true"></span>
-      <app-icon-badge [count]="favoritesCount()" />
+      <svg
+        class="icon-circle__heart"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"
+        />
+      </svg>
+      <app-icon-badge [count]="favoritesCount()" tone="brand" />
     </a>
 
     <a
       routerLink="/cart"
-      routerLinkActive="icon--active"
-      class="icon icon--primary"
-      aria-label="Go to Shopping Bag"
+      routerLinkActive="is-current"
+      class="btn-cart"
+      aria-label="Кошик"
     >
-      <span class="icon-bag-wrap">
+      <span class="btn-cart__icon">
         <span class="icon-img icon-img--bag" aria-hidden="true"></span>
-        <app-icon-badge [count]="cartCount()" />
+        <app-icon-badge [count]="cartCount()" tone="brand" />
       </span>
-      <span class="icon-cart__label">Кошик</span>
+      <span class="btn-cart__label">Кошик</span>
+    </a>
+
+    <a
+      routerLink="/crm/auth/login"
+      routerLinkActive="is-current"
+      class="btn-account"
+      [attr.aria-label]="isLoggedIn() ? 'Мій кабінет' : 'Увійти'"
+    >
+      <span class="icon-img icon-img--account" aria-hidden="true"></span>
+      {{ isLoggedIn() ? 'Кабінет' : 'Увійти' }}
     </a>
 
     <button
       (click)="isMenuOpen = true"
       class="icon-burger-menu"
-      aria-label="Menu"
+      aria-label="Меню"
     ></button>
   </div>
 </header>
 
 @if (isMenuOpen) {
-  <app-navbar
-    [isOpen]="isMenuOpen"
-    [isHome]="isHome()"
-    (closeMenu)="isMenuOpen = false"
-  />
+  <app-navbar [isOpen]="isMenuOpen" (closeMenu)="isMenuOpen = false" />
 }

@@ -55,13 +55,17 @@
   }
 }
 
-// Лаймова «глянцева» поверхня кнопок бренду JABO
+// Основна лаймова кнопка бренду JABO: пласка заливка + стани
 @mixin brand-lime-surface {
-  background: linear-gradient(
-    180deg,
-    $brand-lime-light 0%,
-    $brand-lime 55%,
-    $brand-lime-dark 100%
-  );
+  background-color: $brand-lime;
   color: $brand-text;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: $brand-lime-light;
+  }
+
+  &:active {
+    background-color: $brand-lime-dark;
+  }
 }

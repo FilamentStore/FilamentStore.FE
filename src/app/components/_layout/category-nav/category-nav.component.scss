@@ -3,12 +3,12 @@
 :host {
   display: block;
   position: sticky;
-  top: 48px;
+  top: $header-h-mobile;
   z-index: 9;
   background-color: $color-bg;
 
   @include on-tablet {
-    top: 70px;
+    top: $header-h-tablet;
   }
 }
 

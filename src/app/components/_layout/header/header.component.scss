@@ -1,320 +1,337 @@
 @use 'variables' as *;
 @use 'mixins/mixins' as *;
 
+// Header показує повну навігацію з цієї ширини; нижче — бургер-меню.
+$nav-breakpoint: 1100px;
+// Кнопки обране / кошик / кабінет — з цієї ширини (нижче вони в бургер-меню).
+$icons-breakpoint: 850px;
+
 :host {
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
+// Кольори задаються змінними, щоб два стани (світлий фон і прозорий
+// над темним банером головної) відрізнялись лише значеннями.
 .header {
-  background-color: $color-bg;
+  --header-text: #{$brand-text};
+  --header-muted: #{$brand-text-secondary};
+  --header-chip-bg: #{rgba($brand-green, 0.06)};
+  --header-chip-border: #{$brand-border};
+  --header-chip-hover: #{rgba($brand-green, 0.12)};
+  --header-pill-bg: #{$brand-text};
+  --header-pill-text: #ffffff;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  gap: 16px;
+  height: $header-h-mobile;
+  padding-inline: 16px;
+  background-color: $color-bg;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  z-index: 100;
   transition:
     background-color 0.4s ease,
     box-shadow 0.4s ease;
 
   @include on-tablet {
-    height: 70px;
+    height: $header-h-tablet;
+    padding-inline: 24px;
   }
 
-  // ── Transparent state (home page at top) ──────────────────────────────────
+  @include on-desktop {
+    padding-inline: clamp(24px, 6vw, 96px);
+  }
 
   &--transparent {
+    --header-text: #ffffff;
+    --header-muted: rgba(255, 255, 255, 0.85);
+    --header-chip-bg: rgba(255, 255, 255, 0.08);
+    --header-chip-border: rgba(255, 255, 255, 0.1);
+    --header-chip-hover: rgba(255, 255, 255, 0.16);
+    --header-pill-bg: rgba(255, 255, 255, 0.12);
+    --header-pill-text: #ffffff;
+
     background-color: transparent;
     box-shadow: none;
 
-    .nav-link {
-      color: rgba(255, 255, 255, 0.75);
-
-      &::after {
-        background: rgba(255, 255, 255, 0.9);
-      }
-
-      &:hover {
-        color: #ffffff;
-      }
-    }
-
-    .is-active {
-      color: #ffffff;
-
-      &::after {
-        background: #ffffff;
-      }
-    }
-
-    .icon {
-      border-color: rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.75);
-
-      &:hover {
-        border-color: rgba(255, 255, 255, 0.8);
-        color: #ffffff;
-      }
-
-      &.icon--active {
-        border-color: #ffffff;
-        color: #ffffff;
-      }
-
-      &--primary {
-        border-color: rgba(255, 255, 255, 0.45);
-        color: rgba(255, 255, 255, 0.9);
-
-        &:hover {
-          background-color: rgba(255, 255, 255, 0.15);
-          border-color: rgba(255, 255, 255, 0.45);
-          color: #ffffff;
-        }
-
-        &.icon--active {
-          background-color: rgba(255, 255, 255, 0.2);
-          color: #ffffff;
-        }
-      }
-    }
-
-    .icon-account {
-      border-color: rgba(255, 255, 255, 0.45);
-      color: rgba(255, 255, 255, 0.9);
-
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.15);
-        color: #ffffff;
-      }
-
-      &.icon-account--active {
-        background-color: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-      }
-
-      &.icon-account--logged-in {
-        background-color: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-      }
-    }
-
-    .header-search {
-      border-color: rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.75);
-
-      &:hover {
-        border-color: rgba(255, 255, 255, 0.7);
-        color: #ffffff;
-      }
-
-      &--open {
-        border-color: rgba(255, 255, 255, 0.7);
-        color: #ffffff;
-      }
-    }
-
-    .header-search__icon {
-      background-color: rgba(255, 255, 255, 0.75);
-    }
-
-    .header-search__input {
-      color: #ffffff;
-
-      &::placeholder {
-        color: rgba(255, 255, 255, 0.5);
-      }
-    }
-
-    .icon-burger-menu::before {
-      background-color: rgba(255, 255, 255, 0.85);
-    }
-
-    .header-phone {
-      color: rgba(255, 255, 255, 0.75);
-      border-color: rgba(255, 255, 255, 0.3);
-
-      &:hover {
-        border-color: rgba(255, 255, 255, 0.8);
-        color: #ffffff;
-      }
+    .header-logo__name span {
+      color: $brand-lime;
     }
   }
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1 1 auto;
-  min-width: 0;
-
-  @include on-desktop {
-    gap: 24px;
-  }
-}
-
+// ===== Logo =====
 .header-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding-inline: 16px;
-
-  @include on-desktop {
-    padding-inline: 24px;
-  }
-
-  @include img-hover-scale(1.1);
-}
-
-.header-nav {
-  flex: 2 1 auto;
-}
-
-.header-icons {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  gap: 4px;
   flex-shrink: 0;
+  gap: 10px;
+  color: var(--header-text);
+  text-decoration: none;
+  @include img-hover-scale(1.03);
 
-  @include on-tablet {
-    gap: 8px;
-    padding-inline: 16px;
+  &__icon {
+    display: block;
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+
+    @include on-tablet {
+      width: 60px;
+      height: 60px;
+    }
   }
 
-  @include on-desktop {
-    padding-inline: 24px;
+  &__text {
+    display: flex;
+    flex-direction: column;
   }
-}
 
-.logo-link {
-  display: flex;
-  align-items: center;
+  &__name {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
 
-  .nav-img {
-    width: 160px;
-    height: auto;
+    @include on-tablet {
+      font-size: 32px;
+    }
 
-    @include on-desktop {
-      width: 200px;
+    span {
+      color: $brand-lime-dark;
+    }
+  }
+
+  &__sub {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+
+    @include on-tablet {
+      font-size: 12px;
     }
   }
 }
 
-.nav {
-  display: flex;
-  align-items: center;
+// ===== Navigation =====
+.header-nav {
+  display: none;
+
+  @media (min-width: $nav-breakpoint) {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 .nav-list {
   display: flex;
-  list-style: none;
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 44px);
   margin: 0;
   padding: 0;
-  column-gap: 32px;
+  list-style: none;
+}
 
-  @include on-desktop {
-    column-gap: 64px;
+// Hover: по тексту пробігає лаймовий відблиск, знизу виростає риска.
+.nav-link {
+  --nav-color: var(--header-muted);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: $header-h-tablet;
+  padding: 0;
+  border: none;
+  background-image: linear-gradient(
+    100deg,
+    var(--nav-color) 0%,
+    var(--nav-color) 40%,
+    $brand-lime 50%,
+    var(--nav-color) 60%,
+    var(--nav-color) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-position 0.7s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: 18px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: $brand-lime;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover {
+    --nav-color: var(--header-text);
+
+    background-position: 0 0;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-lime;
+    outline-offset: 4px;
+  }
+
+  &.is-active {
+    --nav-color: var(--header-text);
+
+    font-weight: 700;
+
+    &::after {
+      transform: scaleX(1);
+    }
   }
 }
 
-.nav-link {
+// ===== Right side =====
+.header-icons {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 100%;
+
+  @include on-desktop {
+    gap: 12px;
+  }
+}
+
+.header-phone {
+  display: none;
+
+  @media (min-width: 1280px) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 8px;
+    color: var(--header-text);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $brand-lime-dark;
+    }
+  }
+
+  &__icon {
+    display: block;
+    width: 15px;
+    height: 15px;
+    background-color: currentColor;
+    mask: url('../../../../assets/icons/icon-phone.svg') center / contain
+      no-repeat;
+  }
+}
+
+// Кругла «чіп»-кнопка (обране)
+.icon-circle {
+  position: relative;
   display: none;
   align-items: center;
-  position: relative;
-  color: $color-text-secondary;
-  text-decoration: none;
-  font-weight: 600;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--header-chip-border);
+  border-radius: 50%;
+  background-color: var(--header-chip-bg);
+  color: var(--header-text);
+  transition: background-color 0.2s ease;
 
-  @media (min-width: 850px) {
-    display: flex;
-    height: 70px;
+  @media (min-width: $icons-breakpoint) {
+    display: inline-flex;
   }
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: $color-text-secondary;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.25s ease;
+  &:hover,
+  &.is-current {
+    background-color: var(--header-chip-hover);
   }
 
-  &:hover::after {
-    transform: scaleX(1);
+  &__heart {
+    width: 18px;
+    height: 18px;
   }
-}
 
-.is-active {
-  position: relative;
-  color: $color-accent;
-
-  &::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 3px;
-    left: 0;
-    bottom: 0;
-    background: $color-accent;
-    transform: scaleX(1);
+  app-icon-badge {
+    top: -4px;
+    right: -4px;
   }
 }
 
-.icon {
+.btn-cart {
   display: none;
-  position: relative;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  @include brand-lime-surface;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
 
-  @media (min-width: 850px) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    order: 1;
-    width: auto;
-    height: 36px;
-    padding-inline: 14px;
-    border: 1.5px solid $color-element;
-    border-radius: 100px;
-    text-decoration: none;
-    color: $color-text-secondary;
-    transition:
-      border-color 0.25s ease,
-      color 0.25s ease;
-
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-    }
+  @media (min-width: $icons-breakpoint) {
+    display: inline-flex;
   }
 
-  @include on-desktop {
-    padding-inline: 16px;
+  &__icon {
+    position: relative;
+
+    app-icon-badge {
+      top: -9px;
+      right: -10px;
+    }
+  }
+}
+
+.btn-account {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  background-color: var(--header-pill-bg);
+  color: var(--header-pill-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+
+  @media (min-width: $icons-breakpoint) {
+    display: inline-flex;
   }
 
-  &.icon--active {
-    color: $color-accent;
-    border-color: $color-accent;
-  }
-
-  &--primary {
-    border-color: $color-accent;
-    color: $color-accent;
-    gap: 6px;
-
-    &:hover {
-      background-color: $color-accent;
-      color: $color-text-buttons;
-    }
-
-    &.icon--active {
-      background-color: $color-accent;
-      color: $color-text-buttons;
-    }
+  &:hover,
+  &.is-current {
+    opacity: 0.85;
   }
 }
 
@@ -326,10 +343,6 @@
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
-
-  &--favorite {
-    mask-image: url('../../../../assets/icons/icon-favorite.svg');
-  }
 
   &--bag {
     mask-image: url('../../../../assets/icons/icon-shopping-bag.svg');
@@ -344,388 +357,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  order: 99;
-  width: 48px;
-  height: 100%;
-  background-color: transparent;
-  border: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--header-chip-border);
+  border-radius: 50%;
+  background-color: var(--header-chip-bg);
   cursor: pointer;
 
   &::before {
     content: '';
     display: block;
-    width: 14px;
-    height: 9px;
-    background-color: $color-text-secondary;
-    mask-image: url('../../../../assets/icons/icon-burger-menu.svg');
-    mask-size: contain;
-    mask-repeat: no-repeat;
-    mask-position: center;
+    width: 16px;
+    height: 11px;
+    background-color: var(--header-text);
+    mask: url('../../../../assets/icons/icon-burger-menu.svg') center / contain
+      no-repeat;
   }
 
-  @media (min-width: 850px) {
+  @media (min-width: $nav-breakpoint) {
     display: none;
   }
-}
-
-// ─── Phone ─────────────────────────────────────────────────────────────────
-
-.header-phone {
-  display: none;
-
-  // 850–1049px: кнопка з анімацією розкриття
-  @media (min-width: 850px) and (max-width: 1049px) {
-    display: flex;
-    align-items: center;
-    height: 36px;
-    padding-inline: 14px;
-    border: 1.5px solid $color-element;
-    border-radius: 100px;
-    text-decoration: none;
-    color: $color-text-secondary;
-    overflow: hidden;
-    transition:
-      border-color 0.25s ease,
-      color 0.25s ease;
-
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-
-      .header-phone__number-wrap {
-        width: 112px;
-      }
-    }
-
-    .header-phone__number-wrap {
-      width: 0;
-      overflow: hidden;
-      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-  }
-
-  // 1050px+: статичний контент завжди видно
-  @media (min-width: 1050px) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: $color-text-secondary;
-    transition: color 0.2s ease;
-
-    &:hover {
-      color: $color-accent;
-    }
-
-    .header-phone__number-wrap {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-  }
-}
-
-.header-phone__label {
-  display: block;
-  padding-right: 8px;
-  font-size: 9px;
-  font-weight: 600;
-  white-space: nowrap;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  opacity: 0.6;
-  line-height: 1.2;
-
-  @media (min-width: 1050px) {
-    padding-right: 0;
-  }
-}
-
-.header-phone__number {
-  display: block;
-  padding-right: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-
-  @media (min-width: 1050px) {
-    padding-right: 0;
-  }
-}
-
-.header-phone__icon {
-  display: block;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  background-color: currentColor;
-  mask-image: url('../../../../assets/icons/icon-phone.svg');
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-}
-
-// Account button — hidden on mobile (navbar handles auth there)
-.icon-account {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding-inline: 14px;
-  text-decoration: none;
-  border: 1.5px solid $color-accent;
-  border-radius: 100px;
-  background-color: transparent;
-  color: $color-accent;
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
-
-  @media (min-width: 850px) {
-    display: flex;
-    order: 3;
-    padding-inline: 14px;
-  }
-
-  @include on-desktop {
-    padding-inline: 16px;
-  }
-
-  &:hover {
-    background-color: $color-accent;
-    color: $color-text-buttons;
-  }
-
-  &.icon-account--active {
-    background-color: $color-accent;
-    color: $color-text-buttons;
-  }
-
-  &.icon-account--logged-in {
-    background-color: $color-accent;
-    color: $color-text-buttons;
-
-    &:hover {
-      opacity: 0.88;
-    }
-  }
-}
-
-.icon-account__label {
-  display: block;
-}
-
-.icon-cart__label {
-  display: none;
-
-  @media (min-width: 850px) {
-    display: block;
-  }
-}
-
-.icon-bag-wrap {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-
-  app-icon-badge {
-    top: -6px;
-    right: -6px;
-  }
-}
-
-// ─── Search ────────────────────────────────────────────────────────────────
-
-.header-search__wrap {
-  position: relative;
-}
-
-.header-search {
-  display: flex;
-  align-items: center;
-  height: 36px;
-  border: 1.5px solid $color-element;
-  border-radius: 100px;
-  overflow: hidden;
-  color: $color-text-secondary;
-  transition:
-    border-color 0.25s ease,
-    color 0.25s ease;
-
-  &:hover {
-    border-color: $color-accent;
-    color: $color-accent;
-
-    .header-search__icon {
-      background-color: $color-accent;
-    }
-  }
-
-  &--open {
-    border-color: $color-accent;
-    color: $color-accent;
-
-    .header-search__input-wrap {
-      width: 150px;
-
-      @include on-tablet {
-        width: 200px;
-      }
-
-      @include on-desktop {
-        width: 280px;
-      }
-    }
-
-    .header-search__icon {
-      transform: rotate(360deg);
-      background-color: $color-accent;
-    }
-  }
-}
-
-.header-search__input-wrap {
-  width: 0;
-  overflow: hidden;
-  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.header-search__input {
-  display: block;
-  width: 150px;
-  padding-left: 8px;
-
-  @include on-tablet {
-    width: 200px;
-  }
-
-  @include on-desktop {
-    width: 280px;
-  }
-}
-
-.header-search__dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 320px;
-  max-height: 360px;
-  overflow-y: auto;
-  background: $color-card;
-  border: 1.5px solid $color-element;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-  scrollbar-width: thin;
-  scrollbar-color: $color-element transparent;
-}
-
-.header-search__drop-empty {
-  margin: 0;
-  padding: 16px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: $color-text-secondary;
-}
-
-.header-search__drop-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.15s;
-
-  &:first-child {
-    border-radius: 14px 14px 0 0;
-  }
-
-  &:last-child {
-    border-radius: 0 0 14px 14px;
-  }
-
-  &:only-child {
-    border-radius: 14px;
-  }
-
-  &:hover {
-    background-color: $color-surface;
-  }
-}
-
-.header-search__drop-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  object-fit: contain;
-  background: $color-surface;
-  flex-shrink: 0;
-
-  &--empty {
-    background: $color-surface;
-  }
-}
-
-.header-search__drop-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: $color-text-main;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.header-search__drop-brand {
-  font-size: 11px;
-  font-weight: 700;
-  color: $color-accent;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-// Same padding as .icon to make all icon buttons identical
-.header-search__btn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding-inline: 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-
-  @include on-desktop {
-    padding-inline: 16px;
-  }
-}
-
-.header-search__icon {
-  display: block;
-  width: 16px;
-  height: 16px;
-  background-color: $color-text-secondary;
-  mask-image: url('../../../../assets/icons/icon-search.svg');
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  transition:
-    transform 0.45s ease,
-    background-color 0.25s ease;
 }
