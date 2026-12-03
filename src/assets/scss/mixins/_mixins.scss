@@ -54,3 +54,14 @@
     justify-content: center;
   }
 }
+
+// Лаймова «глянцева» поверхня кнопок бренду JABO
+@mixin brand-lime-surface {
+  background: linear-gradient(
+    180deg,
+    $brand-lime-light 0%,
+    $brand-lime 55%,
+    $brand-lime-dark 100%
+  );
+  color: $brand-text;
+}

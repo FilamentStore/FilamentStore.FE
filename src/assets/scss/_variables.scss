@@ -1,3 +1,6 @@
+// Typography
+$font-family-base: 'Manrope', sans-serif;
+
 // Breakpoints
 $breakpoint-desktop: 1200px;
 $breakpoint-wide: 880px;
@@ -15,3 +18,18 @@ $color-element: var(--color-element);
 $color-accent: var(--color-accent);
 $color-success: var(--color-success);
 $color-error: var(--color-error);
+
+// Brand palette (JABO rebranding)
+$brand-lime: #d4f13a;
+$brand-lime-light: #e4fa6a;
+$brand-lime-dark: #b6dc1c;
+$brand-lime-soft: #eef8cc;
+$brand-green: #4a7a1c;
+$brand-green-dark: #2b4512;
+$brand-green-bright: #6bb318;
+$brand-green-soft: #e6f3df;
+$brand-bg: #f7faf6;
+$brand-surface: #ffffff;
+$brand-text: #161a14;
+$brand-text-secondary: #5c6559;
+$brand-border: #e2e8df;

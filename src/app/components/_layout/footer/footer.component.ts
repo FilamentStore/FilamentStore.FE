@@ -1,16 +1,31 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { ArrowButtonComponent } from '@components/arrow-button/arrow-button.component';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+interface FooterLink {
+  label: string;
+  path: string;
+}
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink, ArrowButtonComponent],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
 })
 export class FooterComponent {
-  scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  readonly currentYear = new Date().getFullYear();
+
+  readonly navLinks: FooterLink[] = [
+    { label: 'Головна', path: '/' },
+    { label: 'Каталог', path: '/catalog' },
+    { label: 'Про нас', path: '/about' },
+    { label: 'Доставка', path: '/shipping' },
+  ];
+
+  // TODO: замінити на реальні посилання на акаунти магазину
+  readonly socials = {
+    instagram: 'https://www.instagram.com/',
+    tiktok: 'https://www.tiktok.com/',
+  };
 }
