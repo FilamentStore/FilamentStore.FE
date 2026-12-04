@@ -23,9 +23,8 @@ export class FooterComponent {
     { label: 'Доставка', path: '/shipping' },
   ];
 
-  // TODO: замінити на реальні посилання на акаунти магазину
   readonly socials = {
-    instagram: 'https://www.instagram.com/',
-    tiktok: 'https://www.tiktok.com/',
+    instagram: 'https://www.instagram.com/sunlu_ua?gwpx=cWRseWJ4OHMyNzJn',
+    tiktok: 'https://www.tiktok.com/@filament.store?_r=1&_t=ZS-9BuvBZxfCAm',
   };
 }
