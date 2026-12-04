@@ -1,6 +1,6 @@
 import { HeroSlide } from '@app/models/home.models';
 
-export const HERO_SLIDE_INTERVAL_MS = 7000;
+export const HERO_SLIDE_INTERVAL_MS = 10000;
 
 export const HERO_SWIPE_THRESHOLD_PX = 40;
 
@@ -17,30 +17,55 @@ export const HOME_SEO = {
 
 export const HERO_SLIDES: readonly HeroSlide[] = [
   {
-    material: 'PLA',
-    title: 'Преміум філамент\nдля 3D друку',
+    material: 'JABO',
+    variant: 'brand',
+    title: 'Філамент, що\nвтілює ',
+    titleAccent: 'ваші ідеї',
     description:
-      'Стабільний діаметр ±0.02 мм для ідеального друку.\nРівна, щільна намотка без перехлестів і вузлів.',
-    cta: 'Переглянути асортимент',
+      'Якісний, стабільний та яскравий філамент\nдля 3D-друку. Створюйте без обмежень!',
+    cta: 'Переглянути каталог',
     ctaLink: '/catalog',
-    image: 'assets/images/baners/bn-1.png',
+    ctaIcon: 'cart',
+    image: 'assets/images/baners/jabo-baner-1.png',
+    watermark: 'JABO',
+    features: [
+      { icon: 'layers', text: 'Стабільний\nдіаметр ±0.02 мм' },
+      { icon: 'diamond', text: 'Висока\nякість друку' },
+      { icon: 'truck', text: 'Швидка\nдоставка по Україні' },
+    ],
   },
   {
     material: 'PETG',
-    title: 'Міцний і прозорий\nфіламент',
+    variant: 'brand',
+    title: 'Міцний і прозорий\n',
+    titleAccent: 'філамент',
     description:
       'Стійкий до температур та хімії,\nідеальний для функціональних деталей',
     cta: 'Обрати PETG',
     ctaLink: '/catalog',
-    image: 'assets/images/baners/2.png',
+    image: 'assets/images/baners/banner-2.png',
+    features: [
+      { icon: 'thermometer', text: 'Термостійкий\nматеріал' },
+      { icon: 'flask', text: 'Стійкий\nдо хімії' },
+      { icon: 'layers', text: 'Для технічних\nдеталей' },
+    ],
   },
   {
-    material: 'WOOD',
-    title: 'Швидка доставка\nпо всій Україні',
+    material: 'DELIVERY',
+    variant: 'brand',
+    title: 'Швидка доставка\n',
+    titleAccent: 'по всій Україні',
     description:
-      'Відправляємо в день замовлення.\nДізнайтесь більше про нас і умови доставки',
+      'Відправляємо в день замовлення.\nОтримуйте філамент швидко та безпечно.',
     cta: 'Умови доставки',
     ctaLink: '/shipping',
-    image: 'assets/images/baners/3.png',
+    ctaIcon: 'truck',
+    image: 'assets/images/baners/banner-3.png',
+    watermark: 'JABO',
+    features: [
+      { icon: 'bolt', text: 'Відправка\nв день замовлення' },
+      { icon: 'box', text: 'Надійне\nпакування' },
+      { icon: 'pin', text: 'Доставка\nпо всій Україні' },
+    ],
   },
 ];

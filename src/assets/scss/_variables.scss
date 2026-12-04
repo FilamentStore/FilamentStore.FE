@@ -4,6 +4,7 @@ $font-family-base: 'Manrope', sans-serif;
 // Header
 $header-h-mobile: 64px;
 $header-h-tablet: 80px;
+$page-inline-desktop: clamp(24px, 10vw, 160px);
 
 // Breakpoints
 $breakpoint-desktop: 1200px;

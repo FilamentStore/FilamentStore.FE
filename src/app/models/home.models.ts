@@ -1,3 +1,16 @@
+export interface HeroFeature {
+  icon:
+    | 'layers'
+    | 'diamond'
+    | 'truck'
+    | 'thermometer'
+    | 'flask'
+    | 'bolt'
+    | 'box'
+    | 'pin';
+  text: string;
+}
+
 export interface HeroSlide {
   material: string;
   title: string;
@@ -5,4 +18,9 @@ export interface HeroSlide {
   cta: string;
   ctaLink: string;
   image: string;
+  variant?: 'brand';
+  titleAccent?: string;
+  ctaIcon?: 'cart' | 'truck';
+  watermark?: string;
+  features?: readonly HeroFeature[];
 }

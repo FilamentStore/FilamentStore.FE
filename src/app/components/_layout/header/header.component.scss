@@ -41,7 +41,7 @@ $icons-breakpoint: 850px;
   }
 
   @include on-desktop {
-    padding-inline: clamp(24px, 6vw, 96px);
+    padding-inline: $page-inline-desktop;
   }
 
   &--transparent {
@@ -67,7 +67,7 @@ $icons-breakpoint: 850px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 10px;
+  gap: 14px;
   color: var(--header-text);
   text-decoration: none;
   @include img-hover-scale(1.03);
@@ -160,7 +160,7 @@ $icons-breakpoint: 850px;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
