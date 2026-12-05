@@ -2,28 +2,28 @@
   <header class="categories__head">
     <div class="categories__heading">
       <h2 class="categories__title">
-        Оберіть свій <span class="categories__mark">матеріал</span>
+        Оберіть свій
+        <span class="categories__mark"
+          >матеріал<svg
+            class="categories__curve"
+            viewBox="0 0 1000 120"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="categories__curve-track"
+              d="M0 20 C 25 20, 40 54, 75 56 S 125 4, 160 6 S 215 60, 250 54 S 290 26, 320 28 S 420 30, 470 42 S 560 62, 640 50 S 800 30, 1000 36"
+            />
+            <path
+              class="categories__curve-dash"
+              d="M0 20 C 25 20, 40 54, 75 56 S 125 4, 160 6 S 215 60, 250 54 S 290 26, 320 28 S 420 30, 470 42 S 560 62, 640 50 S 800 30, 1000 36"
+            /></svg
+        ></span>
       </h2>
       <p class="categories__subtitle">
         Від простих прототипів до гнучких і технічних деталей
       </p>
-
-      <svg
-        class="categories__curve"
-        viewBox="0 0 1000 104"
-        fill="none"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          class="categories__curve-track"
-          d="M0 46 C 50 30, 110 22, 170 40 S 260 84, 340 76 S 440 72, 520 74 S 760 66, 1000 30"
-        />
-        <path
-          class="categories__curve-dash"
-          d="M0 46 C 50 30, 110 22, 170 40 S 260 84, 340 76 S 440 72, 520 74 S 760 66, 1000 30"
-        />
-      </svg>
     </div>
 
     @if (!loading() && categories().length) {

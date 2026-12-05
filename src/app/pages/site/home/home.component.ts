@@ -22,6 +22,7 @@ import {
 } from '@app/components/products-slider/products-slider.component';
 import { toCatalogCardItem } from '@app/utils/catalog-item.util';
 import { CategoriesCarouselComponent } from './components/categories-carousel/categories-carousel.component';
+import { PrintDividerComponent } from './components/print-divider/print-divider.component';
 import { FavoritesActions } from '@store/favorites/favorites.actions';
 import { CartActions } from '@store/cart/cart.actions';
 import {
@@ -40,7 +41,12 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, ProductsSliderComponent, CategoriesCarouselComponent],
+  imports: [
+    RouterLink,
+    ProductsSliderComponent,
+    CategoriesCarouselComponent,
+    PrintDividerComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,8 +67,6 @@ export class HomeComponent implements OnInit {
 
   readonly newArrivals = signal<ProductSliderItem[]>([]);
   readonly newArrivalsLoading = signal(true);
-  readonly popularItems = signal<ProductSliderItem[]>([]);
-  readonly popularLoading = signal(true);
 
   readonly categories = this.store.selectSignal(selectCategories);
   readonly categoriesLoading = this.store.selectSignal(selectConfigLoading);
@@ -90,15 +94,9 @@ export class HomeComponent implements OnInit {
       .pipe(
         map(res => res.items.map(toCatalogCardItem)),
         catchError(() => of([] as ProductSliderItem[])),
-        finalize(() => {
-          this.newArrivalsLoading.set(false);
-          this.popularLoading.set(false);
-        }),
+        finalize(() => this.newArrivalsLoading.set(false)),
       )
-      .subscribe(items => {
-        this.newArrivals.set(items);
-        this.popularItems.set(items);
-      });
+      .subscribe(items => this.newArrivals.set(items));
   }
 
   // ── Hero slider ───────────────────────────────────────────────────────────

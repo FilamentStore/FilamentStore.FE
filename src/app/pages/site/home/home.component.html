@@ -142,15 +142,9 @@
   (toggleFavorite)="onToggleFavorite($event)"
 />
 
+<app-print-divider />
+
 <app-categories-carousel
   [categories]="categories()"
   [loading]="categoriesLoading()"
-/>
-
-<app-products-slider
-  title="Часто обирають"
-  [items]="popularItems()"
-  [loading]="popularLoading()"
-  (addToCart)="onAddToCart($event)"
-  (toggleFavorite)="onToggleFavorite($event)"
 />

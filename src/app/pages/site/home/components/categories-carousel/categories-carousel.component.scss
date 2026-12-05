@@ -17,11 +17,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
       rgba($brand-lime, 0.16) 0%,
       transparent 36%
     ),
-    radial-gradient(
-      circle at 4% 96%,
-      rgba($brand-lime, 0.08) 0%,
-      transparent 34%
-    ),
     $brand-bg;
 }
 
@@ -55,10 +50,10 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
 
   &__curve {
     position: absolute;
-    top: 0;
-    left: calc(100% + 12px);
+    top: calc(77% - 20px);
+    left: calc(100% - 0.15em);
     width: 100vw;
-    height: 100%;
+    height: 120px;
     overflow: visible;
     pointer-events: none;
 
@@ -109,6 +104,7 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
   }
 
   &__mark {
+    position: relative;
     background: linear-gradient(
       transparent 64%,
       rgba($brand-lime, 0.75) 64%,
