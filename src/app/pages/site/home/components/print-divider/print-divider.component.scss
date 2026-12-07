@@ -28,8 +28,6 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     padding-top: 0;
   }
 
-  // ── Waves ─────────────────────────────────────────────────────────────────
-
   &__waves {
     position: absolute;
     inset: auto 0 0;
@@ -47,12 +45,13 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: absolute;
     bottom: 0;
     left: 0;
+    display: block;
     width: 200%;
+    max-width: none;
     height: 100%;
     will-change: transform;
 
     &--back {
-      fill: $brand-green-soft;
       opacity: 0.85;
       animation: print-divider-wave 46s linear infinite;
     }
@@ -61,19 +60,6 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
       animation: print-divider-wave 30s linear infinite reverse;
     }
   }
-
-  &__wave-fill {
-    fill: url(#print-divider-wave-fill);
-  }
-
-  &__wave-line {
-    fill: none;
-    stroke: rgba(#fff, 0.9);
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
-  }
-
-  // ── Layout ────────────────────────────────────────────────────────────────
 
   &__inner {
     display: grid;
@@ -175,47 +161,22 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     animation: print-divider-head 8s ease-in-out infinite alternate;
   }
 
-  // ── Arcs ──────────────────────────────────────────────────────────────────
-
   &__arc {
     position: absolute;
     top: -8%;
     left: -8%;
     display: none;
     width: 116%;
+    max-width: none;
     height: 100%;
-    overflow: visible;
     pointer-events: none;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.8s ease 0.3s;
 
     @include on-wide {
       display: block;
     }
-
-    path {
-      stroke: url(#print-divider-arc);
-      stroke-linecap: round;
-      vector-effect: non-scaling-stroke;
-    }
   }
-
-  &__arc-line {
-    stroke-width: 1.5;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
-    transition: stroke-dashoffset 1.8s ease 0.3s;
-  }
-
-  &__arc-spark {
-    stroke-width: 3;
-    stroke-dasharray: 70 930;
-    animation: print-divider-spark 7s linear infinite;
-
-    &--late {
-      animation-delay: -3.5s;
-    }
-  }
-
-  // ── Center ────────────────────────────────────────────────────────────────
 
   &__center {
     grid-area: center;
@@ -262,24 +223,9 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: absolute;
     top: -0.55em;
     right: -0.7em;
+    display: block;
     width: 0.7em;
     height: 0.7em;
-    overflow: visible;
-
-    path {
-      stroke: $brand-lime-dark;
-      stroke-width: 3.5;
-      stroke-linecap: round;
-      animation: print-divider-sparks 2.8s ease-in-out infinite;
-
-      &:nth-child(2) {
-        animation-delay: 0.25s;
-      }
-
-      &:nth-child(3) {
-        animation-delay: 0.5s;
-      }
-    }
   }
 
   &__swoosh {
@@ -292,8 +238,6 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     transition: clip-path 1.1s $reveal-ease 0.4s;
   }
 
-  // ── States ────────────────────────────────────────────────────────────────
-
   &--visible {
     .print-divider__left,
     .print-divider__center,
@@ -302,10 +246,7 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
       translate: 0 0;
     }
 
-    .print-divider__arc-line {
-      stroke-dashoffset: 0;
-    }
-
+    .print-divider__arc,
     .print-divider__swoosh {
       clip-path: inset(0);
     }
@@ -313,9 +254,7 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   &--paused {
     .print-divider__wave,
-    .print-divider__head,
-    .print-divider__arc-spark,
-    .print-divider__sparks path {
+    .print-divider__head {
       animation-play-state: paused;
     }
   }
@@ -330,24 +269,15 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     transition: none;
   }
 
-  .print-divider__arc-line {
-    stroke-dashoffset: 0;
-    transition: none;
-  }
-
+  .print-divider__arc,
   .print-divider__swoosh {
     clip-path: none;
     transition: none;
   }
 
   .print-divider__wave,
-  .print-divider__head,
-  .print-divider__sparks path {
+  .print-divider__head {
     animation: none;
-  }
-
-  .print-divider__arc-spark {
-    display: none;
   }
 }
 
@@ -368,26 +298,5 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   to {
     transform: translateX(6%);
-  }
-}
-
-@keyframes print-divider-spark {
-  from {
-    stroke-dashoffset: 1000;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes print-divider-sparks {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.35;
   }
 }

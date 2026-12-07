@@ -4,75 +4,28 @@
   [class.print-divider--paused]="!inView()"
 >
   <div class="print-divider__waves" aria-hidden="true">
-    <svg
+    <img
       class="print-divider__wave print-divider__wave--back"
-      viewBox="0 0 2880 200"
-      preserveAspectRatio="none"
-    >
-      <path
-        d="M0 90 C 240 90, 420 30, 720 40 S 1200 90, 1440 90 C 1680 90, 1860 30, 2160 40 S 2640 90, 2880 90 V 200 H 0 Z"
-      />
-    </svg>
-
-    <svg
+      src="assets/images/home/print-wave-back.svg"
+      alt=""
+      loading="lazy"
+    />
+    <img
       class="print-divider__wave print-divider__wave--front"
-      viewBox="0 0 2880 200"
-      preserveAspectRatio="none"
-    >
-      <defs>
-        <linearGradient
-          id="print-divider-wave-fill"
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          y1="0"
-          x2="1440"
-          y2="0"
-          spreadMethod="repeat"
-        >
-          <stop offset="0" stop-color="#b5eb00" stop-opacity="0.5" />
-          <stop offset="0.5" stop-color="#eef8cc" stop-opacity="0.35" />
-          <stop offset="1" stop-color="#b5eb00" stop-opacity="0.5" />
-        </linearGradient>
-      </defs>
-      <path
-        class="print-divider__wave-fill"
-        d="M0 130 C 300 130, 480 60, 760 80 S 1180 130, 1440 130 C 1740 130, 1920 60, 2200 80 S 2620 130, 2880 130 V 200 H 0 Z"
-      />
-      <path
-        class="print-divider__wave-line"
-        d="M0 122 C 300 122, 480 52, 760 72 S 1180 122, 1440 122 C 1740 122, 1920 52, 2200 72 S 2620 122, 2880 122"
-      />
-    </svg>
+      src="assets/images/home/print-wave-front.svg"
+      alt=""
+      loading="lazy"
+    />
   </div>
 
   <div class="print-divider__inner">
     <div class="print-divider__left" aria-hidden="true">
-      <svg
+      <img
         class="print-divider__arc"
-        viewBox="0 0 400 320"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="print-divider-arc" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#9fcc00" stop-opacity="0" />
-            <stop offset="0.3" stop-color="#9fcc00" stop-opacity="0.6" />
-            <stop offset="0.7" stop-color="#9fcc00" stop-opacity="0.6" />
-            <stop offset="1" stop-color="#9fcc00" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          class="print-divider__arc-line"
-          pathLength="1000"
-          d="M -10 300 C -20 120, 120 10, 260 20 C 360 28, 420 110, 430 190"
-        />
-        <path
-          class="print-divider__arc-spark"
-          pathLength="1000"
-          d="M -10 300 C -20 120, 120 10, 260 20 C 360 28, 420 110, 430 190"
-        />
-      </svg>
-
+        src="assets/images/home/print-arc-left.svg"
+        alt=""
+        loading="lazy"
+      />
       <img
         class="print-divider__left-image"
         src="assets/images/print-divider/left.png"
@@ -88,58 +41,30 @@
       <p class="print-divider__title">
         Все для вашого
         <span class="print-divider__accent"
-          >3D-друку<svg
+          >3D-друку<img
             class="print-divider__sparks"
-            viewBox="0 0 40 40"
-            fill="none"
+            src="assets/images/home/print-sparks.svg"
+            alt=""
             aria-hidden="true"
-          >
-            <path d="M10 17 L7 4" />
-            <path d="M19 21 L29 10" />
-            <path d="M23 31 L36 28" /></svg
-        ></span>
+        /></span>
       </p>
 
-      <svg
+      <img
         class="print-divider__swoosh"
-        viewBox="0 0 520 40"
-        preserveAspectRatio="none"
+        src="assets/images/home/print-swoosh.svg"
+        alt=""
         aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="print-divider-swoosh" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#6bb318" stop-opacity="0" />
-            <stop offset="0.35" stop-color="#6bb318" />
-            <stop offset="0.75" stop-color="#b5eb00" />
-            <stop offset="1" stop-color="#b5eb00" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M4 30 C 140 8, 360 4, 516 26 C 360 13, 150 15, 4 30 Z"
-          fill="url(#print-divider-swoosh)"
-        />
-      </svg>
+        loading="lazy"
+      />
     </div>
 
     <div class="print-divider__right" aria-hidden="true">
-      <svg
+      <img
         class="print-divider__arc"
-        viewBox="0 0 400 320"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <path
-          class="print-divider__arc-line"
-          pathLength="1000"
-          d="M 0 260 C 40 140, 140 60, 260 70 C 340 78, 400 140, 420 230"
-        />
-        <path
-          class="print-divider__arc-spark print-divider__arc-spark--late"
-          pathLength="1000"
-          d="M 0 260 C 40 140, 140 60, 260 70 C 340 78, 400 140, 420 230"
-        />
-      </svg>
-
+        src="assets/images/home/print-arc-right.svg"
+        alt=""
+        loading="lazy"
+      />
       <img
         class="print-divider__items"
         src="assets/images/print-divider/items.png"

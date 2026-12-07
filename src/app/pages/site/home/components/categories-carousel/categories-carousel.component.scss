@@ -7,6 +7,7 @@ $arrow-width-mobile: 52px;
 $arrow-duration: 0.42s;
 $arrow-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
 $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
+$placeholder-icon: url('../../../../../../assets/icons/icon-image-placeholder.svg');
 
 :host {
   display: block;
@@ -33,8 +34,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     padding-block: 72px 88px;
   }
 
-  // ── Head ──────────────────────────────────────────────────────────────────
-
   &__head {
     position: relative;
     display: flex;
@@ -54,28 +53,8 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     left: calc(100% - 0.15em);
     width: 100vw;
     height: 120px;
-    overflow: visible;
     pointer-events: none;
 
-    path {
-      vector-effect: non-scaling-stroke;
-      stroke-linecap: round;
-    }
-  }
-
-  &__curve-track {
-    stroke: rgba(16, 24, 16, 0.07);
-    stroke-width: 9;
-  }
-
-  &__curve-dash {
-    stroke: rgba($brand-lime, 0.95);
-    stroke-width: 2.5;
-    stroke-dasharray: 10 9;
-    animation: categories-dash 1.2s linear infinite;
-  }
-
-  &__curve {
     @media (max-width: 767px) {
       display: none;
     }
@@ -186,8 +165,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     line-height: 1.3;
   }
 
-  // ── Grid ──────────────────────────────────────────────────────────────────
-
   &__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -203,8 +180,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
       gap: 20px;
     }
   }
-
-  // ── Category card ─────────────────────────────────────────────────────────
 
   &__card {
     display: flex;
@@ -273,7 +248,9 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
   &__placeholder {
     width: 28%;
     max-width: 48px;
-    color: rgba($brand-text-secondary, 0.5);
+    aspect-ratio: 1;
+    background-color: rgba($brand-text-secondary, 0.5);
+    mask: $placeholder-icon center / contain no-repeat;
   }
 
   &__footer {
@@ -352,8 +329,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     @include arrow-mask;
     transition: translate $arrow-duration $arrow-ease;
   }
-
-  // ── Catalog tile / banner ─────────────────────────────────────────────────
 
   &__catalog {
     grid-column: span var(--span-2);
@@ -443,9 +418,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
   }
 
   &__spool-orbit {
-    overflow: visible;
-    fill: none;
-
     &--outer {
       inset: -18%;
       width: 136%;
@@ -460,36 +432,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
       height: 112%;
       animation: categories-spin 22s linear infinite reverse;
     }
-  }
-
-  &__spool-arc {
-    stroke: rgba($brand-lime, 0.85);
-    stroke-width: 1.4;
-    stroke-linecap: round;
-
-    &--faint {
-      stroke: rgba($brand-lime, 0.35);
-      stroke-width: 1;
-    }
-  }
-
-  &__spool-dots {
-    stroke: $brand-lime;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    transform: rotate(-70deg);
-    transform-origin: center;
-  }
-
-  &__spool-light {
-    fill: #f2ffc4;
-    filter: drop-shadow(0 0 3px $brand-lime);
-  }
-
-  &__spool-ring {
-    stroke: rgba($brand-lime, 0.45);
-    stroke-width: 1;
-    stroke-dasharray: 2 5;
   }
 
   &__spool-disc {
@@ -557,8 +499,6 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     transition: transform 0.25s ease;
   }
 }
-
-// ── Catalog: wide (banner) layout ────────────────────────────────────────────
 
 @container (min-width: 440px) {
   .categories {
@@ -631,19 +571,12 @@ $arrow-icon: url('../../../../../../assets/icons/icon-arrow-right.svg');
     transition: none;
   }
 
-  .categories__curve path,
   .categories__spool-glow,
   .categories__spool-orbit,
   .categories__spool-img,
   .categories__stock,
   .categories__stock-count::after {
     animation: none !important;
-  }
-}
-
-@keyframes categories-dash {
-  to {
-    stroke-dashoffset: -19;
   }
 }
 

@@ -86,8 +86,6 @@ export class HomeComponent implements OnInit {
     this.loadNewest();
   }
 
-  // ── Data loading ──────────────────────────────────────────────────────────
-
   private loadNewest(): void {
     this.variationsService
       .getNewest(HOME_SLIDER_LIMIT)
@@ -98,8 +96,6 @@ export class HomeComponent implements OnInit {
       )
       .subscribe(items => this.newArrivals.set(items));
   }
-
-  // ── Hero slider ───────────────────────────────────────────────────────────
 
   goTo(index: number): void {
     this.activeIndex.set(index);
@@ -174,8 +170,6 @@ export class HomeComponent implements OnInit {
     observer.observe(hero);
     this.destroyRef.onDestroy(() => observer.disconnect());
   }
-
-  // ── Event passthrough ─────────────────────────────────────────────────────
 
   onAddToCart(event: ProductCardEvent): void {
     this.store.dispatch(

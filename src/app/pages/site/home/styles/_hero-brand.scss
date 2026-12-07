@@ -9,8 +9,6 @@ $petg-sky: #8fd4ff;
 $delivery-bg: #0e0f0b;
 $delivery-glow: #2a3a0e;
 
-// ── Themes ───────────────────────────────────────────────────────────────────
-
 .hero__slide--jabo {
   --brand-art-right: calc(clamp(0px, 3vw, 64px) + 50px);
   --brand-art-width: min(56vw, 1000px);
@@ -107,8 +105,6 @@ $delivery-glow: #2a3a0e;
     --brand-art-width: 62vw;
   }
 }
-
-// ── Layout ───────────────────────────────────────────────────────────────────
 
 .brand {
   &__glow {
@@ -241,8 +237,6 @@ $delivery-glow: #2a3a0e;
     mask-image: url('../../../../../assets/images/baners/wave-line.svg');
     opacity: 0.45;
   }
-
-  // ── Text ──────────────────────────────────────────────────────────────────
 
   &__content {
     z-index: 3;
@@ -411,8 +405,6 @@ $delivery-glow: #2a3a0e;
   }
 }
 
-// ── Slide state (enter animations, pausing) ──────────────────────────────────
-
 .hero__slide--brand {
   &.hero__slide--active {
     .brand__eyebrow {
@@ -440,8 +432,6 @@ $delivery-glow: #2a3a0e;
     }
   }
 }
-
-// ── PETG specifics ───────────────────────────────────────────────────────────
 
 .hero__slide--petg {
   &.hero__slide--active .brand__media {
@@ -525,8 +515,6 @@ $delivery-glow: #2a3a0e;
   }
 }
 
-// ── Delivery specifics ───────────────────────────────────────────────────────
-
 .hero__slide--delivery {
   .brand__watermark {
     top: 0;
@@ -566,8 +554,6 @@ $delivery-glow: #2a3a0e;
     }
   }
 }
-
-// ── Responsive ───────────────────────────────────────────────────────────────
 
 @media (max-width: 1199px) {
   .brand__features {
@@ -709,8 +695,6 @@ $delivery-glow: #2a3a0e;
     animation: none !important;
   }
 }
-
-// ── Keyframes ────────────────────────────────────────────────────────────────
 
 @keyframes brand-sway {
   0%,

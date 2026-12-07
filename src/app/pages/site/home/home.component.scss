@@ -2,8 +2,6 @@
 @use 'styles/hero';
 @use 'styles/hero-brand';
 
-// ── Hero overlap ─────────────────────────────────────────────────────────────
-
 .home__overlap {
   position: relative;
   z-index: 2;

@@ -2,8 +2,6 @@
 
 $overlap: 32px;
 
-// ── Shell ────────────────────────────────────────────────────────────────────
-
 .hero {
   position: relative;
   width: 100%;
@@ -70,8 +68,6 @@ $overlap: 32px;
     }
   }
 
-  // ── Shared text ───────────────────────────────────────────────────────────
-
   &__content {
     position: relative;
     z-index: 2;
@@ -137,8 +133,6 @@ $overlap: 32px;
     }
   }
 
-  // ── Dots ──────────────────────────────────────────────────────────────────
-
   &__dots {
     position: absolute;
     bottom: calc(28px + #{$overlap});
@@ -172,8 +166,6 @@ $overlap: 32px;
     }
   }
 }
-
-// ── Classic slide (image + blobs) ────────────────────────────────────────────
 
 .hero {
   &__visual {
@@ -288,8 +280,6 @@ $overlap: 32px;
     }
   }
 }
-
-// ── Classic slide: responsive ────────────────────────────────────────────────
 
 @media (max-width: 1023px) {
   .hero__watermark {
@@ -413,8 +403,6 @@ $overlap: 32px;
     transition-duration: 0.2s;
   }
 }
-
-// ── Keyframes ────────────────────────────────────────────────────────────────
 
 @keyframes fadeUp {
   from {
