@@ -302,6 +302,7 @@ $icons-breakpoint: 850px;
 
   &__icon {
     position: relative;
+    display: inline-flex;
 
     app-icon-badge {
       top: -9px;

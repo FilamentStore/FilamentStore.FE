@@ -14,15 +14,15 @@ const initialState: CartState = {
 export const cartReducer = createReducer(
   initialState,
 
-  on(CartActions.add, (state, { productId, variationId }) => {
+  on(CartActions.add, (state, { productId, variationId, quantity = 1 }) => {
     const exists = state.entries.some(e => e.variationId === variationId);
     const entries = exists
       ? state.entries.map(e =>
           e.variationId === variationId
-            ? { ...e, quantity: e.quantity + 1 }
+            ? { ...e, quantity: e.quantity + quantity }
             : e,
         )
-      : [...state.entries, { productId, variationId, quantity: 1 }];
+      : [...state.entries, { productId, variationId, quantity }];
 
     persist(entries);
 

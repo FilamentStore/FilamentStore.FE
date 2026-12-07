@@ -176,6 +176,7 @@ export class HomeComponent implements OnInit {
       CartActions.add({
         productId: event.product.id,
         variationId: event.variation.id,
+        quantity: event.quantity,
       }),
     );
   }

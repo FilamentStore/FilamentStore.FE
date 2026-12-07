@@ -64,9 +64,9 @@
       class="btn-cart"
       aria-label="Кошик"
     >
-      <span class="btn-cart__icon">
+      <span class="btn-cart__icon" data-cart-target>
         <span class="icon-img icon-img--bag" aria-hidden="true"></span>
-        <app-icon-badge [count]="cartCount()" tone="brand" />
+        <app-icon-badge [count]="cartCount()" tone="brand" data-cart-count />
       </span>
       <span class="btn-cart__label">Кошик</span>
     </a>
@@ -85,6 +85,7 @@
       (click)="isMenuOpen = true"
       class="icon-burger-menu"
       aria-label="Меню"
+      data-cart-target
     ></button>
   </div>
 </header>
