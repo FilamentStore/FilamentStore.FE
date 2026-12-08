@@ -67,52 +67,78 @@ $icons-breakpoint: 850px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 14px;
+  gap: 6px;
   color: var(--header-text);
   text-decoration: none;
   @include img-hover-scale(1.03);
 
   &__icon {
     display: block;
-    width: 46px;
-    height: 46px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
 
     @include on-tablet {
-      width: 60px;
-      height: 60px;
+      width: 72px;
+      height: 72px;
     }
   }
 
   &__text {
+    position: relative;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    padding-bottom: 9px;
+
+    @include on-tablet {
+      padding-bottom: 11px;
+    }
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      height: 4px;
+      pointer-events: none;
+
+      @include on-tablet {
+        height: 5px;
+      }
+    }
+
+    &::before {
+      left: 0;
+      right: 30px;
+      background-color: $brand-lime;
+    }
+
+    &::after {
+      right: 2px;
+      width: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        $brand-lime 0 4px,
+        transparent 4px 9px
+      );
+      transform: skewX(-40deg);
+    }
   }
 
   &__name {
-    font-size: 26px;
+    font-size: 16px;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
 
     @include on-tablet {
-      font-size: 32px;
+      font-size: 19px;
     }
 
     span {
       color: $brand-lime-dark;
-    }
-  }
-
-  &__sub {
-    margin-top: 3px;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.08em;
-
-    @include on-tablet {
-      font-size: 12px;
     }
   }
 }
