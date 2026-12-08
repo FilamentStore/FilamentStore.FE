@@ -158,7 +158,6 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     top: 0;
     left: 20%;
     width: 80%;
-    animation: print-divider-head 8s ease-in-out infinite alternate;
   }
 
   &__arc {
@@ -253,8 +252,7 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   &--paused {
-    .print-divider__wave,
-    .print-divider__head {
+    .print-divider__wave {
       animation-play-state: paused;
     }
   }
@@ -275,8 +273,7 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     transition: none;
   }
 
-  .print-divider__wave,
-  .print-divider__head {
+  .print-divider__wave {
     animation: none;
   }
 }
@@ -288,15 +285,5 @@ $reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   to {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes print-divider-head {
-  from {
-    transform: translateX(-6%);
-  }
-
-  to {
-    transform: translateX(6%);
   }
 }

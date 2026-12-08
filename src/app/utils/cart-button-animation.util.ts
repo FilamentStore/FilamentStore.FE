@@ -101,7 +101,8 @@ function bumpHeader(target: HTMLElement | null): void {
     { duration: 500, easing: 'ease' },
   );
   target
-    .querySelector<HTMLElement>(CART_COUNT)
+    .closest('a, button')
+    ?.querySelector<HTMLElement>(CART_COUNT)
     ?.animate(
       [
         { transform: 'scale(1)' },

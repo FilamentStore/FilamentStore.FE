@@ -192,8 +192,7 @@ $icons-breakpoint: 850px;
   }
 
   &:focus-visible {
-    outline: 2px solid $brand-lime;
-    outline-offset: 4px;
+    outline: none;
   }
 
   &.is-active {
@@ -285,6 +284,7 @@ $icons-breakpoint: 850px;
 }
 
 .btn-cart {
+  position: relative;
   display: none;
   align-items: center;
   gap: 8px;
@@ -301,13 +301,12 @@ $icons-breakpoint: 850px;
   }
 
   &__icon {
-    position: relative;
     display: inline-flex;
+  }
 
-    app-icon-badge {
-      top: -9px;
-      right: -10px;
-    }
+  app-icon-badge {
+    top: -7px;
+    right: -5px;
   }
 }
 
