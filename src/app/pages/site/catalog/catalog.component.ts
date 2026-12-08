@@ -1,7 +1,6 @@
 import {
   Component,
   DestroyRef,
-  HostListener,
   OnInit,
   computed,
   inject,
@@ -73,6 +72,8 @@ const VALID_SORTS = new Set<SortOption>([
 ]);
 
 const PER_PAGE = 24;
+
+type FilterGroup = 'material' | 'brand' | 'weight' | 'color';
 
 function splitParam(value: string | null): string[] {
   return value ? value.split(',').filter(Boolean) : [];
@@ -229,29 +230,14 @@ export class CatalogComponent implements OnInit {
   // ── UI state ──────────────────────────────────────────────────────────────
 
   readonly filtersOpen = signal(false);
-  readonly colorsDropOpen = signal(false);
-  readonly sortDropOpen = signal(false);
+  readonly collapsedGroups = signal<Set<FilterGroup>>(new Set(['brand']));
+  readonly colorTip = signal<{ name: string; x: number; y: number } | null>(
+    null,
+  );
 
   readonly activeSortLabel = computed(
     () => SORT_OPTIONS.find(o => o.value === this.activeSort())?.label ?? '',
   );
-
-  // ── Lifecycle ─────────────────────────────────────────────────────────────
-
-  @HostListener('document:click', ['$event.target'])
-  onDocumentClick(target: EventTarget | null): void {
-    const toolbar = document.querySelector('.catalog__toolbar');
-
-    if (toolbar && !toolbar.contains(target as Node)) {
-      this.filtersOpen.set(false);
-      this.colorsDropOpen.set(false);
-      this.sortDropOpen.set(false);
-    }
-  }
-
-  toggleSortDrop(): void {
-    this.sortDropOpen.update(v => !v);
-  }
 
   ngOnInit(): void {
     this.seo.set({
@@ -363,6 +349,12 @@ export class CatalogComponent implements OnInit {
 
       return next;
     });
+    this.applyFilters();
+  }
+
+  selectCategory(id: string | null): void {
+    this.selectedCategories.set(new Set(id ? [id] : []));
+    this.applyFilters();
   }
 
   toggleCategory(id: string): void {
@@ -391,9 +383,7 @@ export class CatalogComponent implements OnInit {
 
   // ── Filter apply / reset ──────────────────────────────────────────────────
 
-  applyFilters(): void {
-    this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
+  private applyFilters(): void {
     this.navigate({
       page: '1',
       category_id: [...this.selectedCategories()].join(',') || null,
@@ -406,8 +396,6 @@ export class CatalogComponent implements OnInit {
   }
 
   resetFilters(): void {
-    this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
     this.selectedCategories.set(new Set());
     this.selectedBrands.set(new Set());
     this.selectedColors.set(new Set());
@@ -427,22 +415,48 @@ export class CatalogComponent implements OnInit {
 
   // ── UI helpers ────────────────────────────────────────────────────────────
 
-  toggleFilters(): void {
-    this.filtersOpen.update(v => !v);
-
-    if (!this.filtersOpen()) {
-      this.colorsDropOpen.set(false);
-    }
+  openFilters(): void {
+    this.filtersOpen.set(true);
   }
 
   closeFilters(): void {
     this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
   }
 
-  toggleColorsDrop(event: Event): void {
-    event.stopPropagation();
-    this.colorsDropOpen.update(v => !v);
+  isGroupCollapsed(group: FilterGroup): boolean {
+    return this.collapsedGroups().has(group);
+  }
+
+  toggleGroup(group: FilterGroup): void {
+    this.collapsedGroups.update(set => {
+      const next = new Set(set);
+
+      next.has(group) ? next.delete(group) : next.add(group);
+
+      return next;
+    });
+  }
+
+  showColorTip(event: MouseEvent, name: string): void {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+
+    this.colorTip.set({ name, x: rect.left + rect.width / 2, y: rect.top });
+  }
+
+  hideColorTip(): void {
+    this.colorTip.set(null);
+  }
+
+  productsWord(count: number): string {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+
+    if (mod10 === 1 && mod100 !== 11) return 'товар';
+
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+      return 'товари';
+
+    return 'товарів';
   }
 
   swatchBg(hex: string[]): string {

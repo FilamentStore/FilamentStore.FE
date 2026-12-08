@@ -1,33 +1,41 @@
 @use 'index' as *;
 
+$catalog-shadow: 0 4px 20px rgba(16, 24, 16, 0.08);
+$catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
+
 .catalog {
   @include content-padding-in-line;
 
-  padding-block-start: 10px;
-  padding-block-end: 32px;
+  padding-block: 16px 32px;
+  background: linear-gradient(to bottom, $color-bg 0%, $brand-bg 100%);
 
   @include on-tablet {
     padding-block-end: 48px;
   }
 
-  // Sidebar takes over left structure — undo centering constraints at desktop
   @include on-desktop {
     max-width: none;
     margin-inline: 0;
-    padding-inline: 15px 20px;
+    padding-inline: 24px;
   }
 
-  &__header {
-    text-align: center;
+  &__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
-
-  // ── Body (flex container on desktop) ──────────────────────────────────────
 
   &__body {
     @include on-desktop {
       display: flex;
-      gap: 24px;
       align-items: flex-start;
+      gap: 20px;
     }
   }
 
@@ -38,358 +46,105 @@
     }
   }
 
-  &__title {
-    margin: 0 0 8px;
-  }
-
-  &__subtitle {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: $color-text-secondary;
-  }
-
-  // ── Toolbar ───────────────────────────────────────────────────────────────
-
-  &__toolbar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    margin-bottom: 20px;
-
-    @include on-wide {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  // ── Sort ──────────────────────────────────────────────────────────────────
-
-  // Mobile/tablet: custom sort dropdown (default, < 880px)
-  &__sort-drop-wrap {
-    position: relative;
-    width: 200px;
-
-    @include on-wide {
-      display: none;
-    }
-  }
-
-  &__sort-drop-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 100px;
-    border: 1.5px solid $color-element;
-    background: $color-card;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-main;
-    cursor: pointer;
-    outline: none;
-    transition:
-      border-color 0.2s,
-      color 0.2s;
-
-    &:hover,
-    &--open {
-      border-color: $color-accent;
-      color: $color-accent;
-    }
-  }
-
-  &__sort-drop-chevron {
-    flex-shrink: 0;
-    transition: transform 0.2s;
-    color: $color-text-secondary;
-
-    &--open {
-      transform: rotate(180deg);
-    }
-  }
-
-  &__sort-drop-list {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 100%;
-    background: $color-card;
-    border: 1.5px solid $color-element;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    z-index: 7;
-    display: flex;
-    flex-direction: column;
-    padding: 6px;
-    gap: 2px;
-  }
-
-  &__sort-drop-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 8px 12px;
-    border: none;
-    border-radius: 10px;
-    background: transparent;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-secondary;
-    cursor: pointer;
-    text-align: left;
-    white-space: nowrap;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-
-    &:hover {
-      background: $color-surface;
-      color: $color-text-main;
-    }
-
-    &--active {
-      color: $color-accent;
-      background: color-mix(in srgb, $color-accent 8%, transparent);
-    }
-  }
-
-  // Wide/desktop: pill buttons (≥ 880px)
-  &__sort-scroll {
-    display: none;
-
-    @include on-wide {
-      display: block;
-      overflow-x: auto;
-      flex: 1;
-      min-width: 0;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-  }
-
-  &__sort {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-
-  &__sort-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-secondary;
-    flex-shrink: 0;
-    margin-right: 2px;
-  }
-
-  &__sort-btn {
-    padding: 6px 14px;
-    border-radius: 100px;
-    border: 1.5px solid $color-element;
-    background: transparent;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-secondary;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition:
-      border-color 0.2s,
-      color 0.2s,
-      background-color 0.2s;
-
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-    }
-
-    &--active {
-      border-color: $color-accent;
-      background-color: color-mix(in srgb, $color-accent 10%, transparent);
-      color: $color-accent;
-    }
-  }
-
-  // ── Filters ───────────────────────────────────────────────────────────────
-
-  &__filters-wrap {
-    position: relative;
-    flex-shrink: 0;
-    z-index: 6;
-    align-self: flex-end;
-
-    @include on-wide {
-      align-self: auto;
-    }
-
-    @include on-desktop {
-      display: none;
-    }
-  }
-
-  &__filters-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 16px;
-    border-radius: 100px;
-    border: 1.5px solid $color-element;
-    background: transparent;
-    font-size: 13px;
-    font-weight: 700;
-    color: $color-text-main;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      border-color 0.2s,
-      color 0.2s;
-
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-    }
-  }
-
-  &__filters-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: 100px;
-    background: $color-accent;
-    color: $color-text-buttons;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-  }
-
   &__filters-backdrop {
     position: fixed;
     inset: 0;
     z-index: 8;
     border: 0;
-    background: rgba(18, 24, 33, 0.24);
+    background: rgba(16, 24, 16, 0.32);
 
     @include on-desktop {
       display: none;
     }
   }
 
-  &__filters-drop {
-    background: $color-card;
-    border: 1.5px solid $color-element;
+  &__filters {
+    display: flex;
+    flex-direction: column;
+    background: $brand-surface;
+    color: $brand-text;
 
-    // Mobile/tablet: hidden by default, bottom drawer when open
     @media (max-width: #{$breakpoint-desktop - 1px}) {
-      display: none;
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 9;
+      max-height: 85vh;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.14);
+      transform: translateY(100%);
+      visibility: hidden;
+      transition:
+        transform 0.3s ease,
+        visibility 0.3s;
 
       &--open {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        border-radius: 16px 16px 0 0;
-        max-height: 80vh;
-        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
-        z-index: 9;
+        transform: translateY(0);
+        visibility: visible;
       }
     }
 
-    // Desktop: sticky sidebar, always visible
     @include on-desktop {
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
       position: sticky;
-      top: 20px;
-      width: 280px;
+      top: calc(#{$header-h-tablet} + 16px);
+      width: 290px;
       flex-shrink: 0;
-      align-self: flex-start;
-      border-radius: 20px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-      max-height: calc(100vh - 40px);
-    }
-  }
-
-  &__filters-top {
-    @include on-desktop {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: $color-card;
-      border-radius: 20px 20px 0 0;
+      max-height: calc(100vh - #{$header-h-tablet} - 32px);
+      overflow: hidden;
+      border-radius: 24px;
+      box-shadow: $catalog-shadow;
     }
   }
 
   &__filters-head {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    flex-shrink: 0;
+    align-items: center;
     gap: 12px;
-    padding: 18px 18px 14px;
-    border-bottom: 1px solid color-mix(in srgb, $color-element 75%, white);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, $color-accent 8%, white) 0%,
-      $color-card 100%
-    );
-  }
-
-  &__filters-eyebrow {
-    margin: 0 0 4px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $color-text-secondary;
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid $brand-border;
   }
 
   &__filters-title {
-    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: auto;
     font-size: 18px;
     font-weight: 800;
-    color: $color-text-main;
+  }
+
+  &__filters-reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: $brand-green-bright;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover:not(:disabled) {
+      color: $brand-green;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
   }
 
   &__filters-close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     padding: 0;
+    border: 1px solid $brand-border;
     border-radius: 50%;
-    border: 1px solid $color-element;
-    background: color-mix(in srgb, $color-surface 85%, white);
-    color: $color-text-secondary;
+    background: $brand-surface;
+    color: $brand-text-secondary;
     cursor: pointer;
-    transition:
-      border-color 0.2s,
-      color 0.2s,
-      background-color 0.2s;
-
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-      background: color-mix(in srgb, $color-accent 10%, white);
-    }
 
     @include on-desktop {
       display: none;
@@ -399,291 +154,336 @@
   &__filters-scroll {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 16px 18px 18px;
+    flex: 1;
+    min-height: 0;
+    padding: 0 22px 12px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: $brand-border transparent;
   }
 
-  &__filters-summary {
+  &__filters-footer {
+    padding: 12px 22px 20px;
+    border-top: 1px solid $brand-border;
+
+    @include on-desktop {
+      display: none;
+    }
+  }
+
+  &__filters-apply {
+    @include brand-lime-surface;
+
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  &__group {
+    padding-block: 14px;
+
+    & + & {
+      border-top: 1px solid $brand-border;
+    }
+  }
+
+  &__group-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: color-mix(in srgb, $color-accent 10%, white);
-    color: $color-text-main;
-    font-size: 13px;
-    font-weight: 700;
+    width: 100%;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-size: 18px;
+    font-weight: 800;
+    color: $brand-text;
+    cursor: pointer;
+    outline: none;
 
-    strong {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 8px;
-      border-radius: 999px;
-      background: $color-card;
-      color: $color-accent;
+    &:focus-visible {
+      border-radius: 8px;
+      box-shadow: 0 0 0 2px $brand-lime;
     }
   }
 
-  &__filters-group {
+  &__group-chevron {
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-right: 2.5px solid currentColor;
+    border-bottom: 2.5px solid currentColor;
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 0.2s;
+
+    .catalog__group-head--open & {
+      transform: translateY(2px) rotate(-135deg);
+    }
+  }
+
+  &__group-body {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 12px;
-    border-radius: 16px;
-    background: color-mix(in srgb, $color-surface 84%, white);
-    border: 1px solid color-mix(in srgb, $color-element 70%, white);
+    margin-top: 10px;
   }
 
-  &__filters-group-title {
-    margin: 0 0 6px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: $color-text-secondary;
-  }
-
-  // ── Custom checkbox ────────────────────────────────────────────────────────
-
-  &__filters-check {
+  &__check {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-main;
+    gap: 14px;
+    padding: 4px 0;
+    font-size: 16px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s;
-
-    &:hover {
-      background-color: $color-surface;
-    }
   }
 
-  &__filters-count {
-    margin-left: auto;
-    font-size: 11px;
-    font-weight: 600;
-    color: $color-text-secondary;
+  &__check-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
   }
 
   &__check-box {
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
-    border-radius: 4px;
-    border: 1.5px solid $color-element;
-    background: $color-card;
+    border: 1.5px solid $brand-border;
+    border-radius: 6px;
+    background: $brand-surface;
     transition:
       border-color 0.15s,
       background-color 0.15s;
 
-    .catalog__filters-check:hover & {
-      border-color: $color-accent;
+    .catalog__check:hover & {
+      border-color: $brand-green-bright;
     }
 
-    &--checked {
-      background: $color-accent;
-      border-color: $color-accent;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: center;
+    .catalog__check-input:checked + & {
+      border-color: $brand-green-bright;
+      background: $brand-green-bright
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")
+        center no-repeat;
     }
-  }
 
-  // ── Color select ──────────────────────────────────────────────────────────
-
-  &__color-select {
-    position: relative;
-  }
-
-  &__color-select-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 1.5px solid $color-element;
-    background: $color-card;
-    cursor: pointer;
-    transition: border-color 0.15s;
-
-    &:hover {
-      border-color: $color-accent;
+    .catalog__check-input:focus-visible + & {
+      outline: 2px solid $brand-lime;
+      outline-offset: 2px;
     }
   }
 
-  &__color-select-preview {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  &__check-label {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-  }
 
-  &__color-placeholder {
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-secondary;
-  }
-
-  &__color-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
-  }
-
-  &__color-count {
-    font-size: 12px;
-    font-weight: 600;
-    color: $color-text-secondary;
-    white-space: nowrap;
-  }
-
-  &__color-chevron {
-    flex-shrink: 0;
-    color: $color-text-secondary;
-    transition: transform 0.2s;
-
-    &--open {
-      transform: rotate(180deg);
+    .catalog__check-input:checked ~ & {
+      font-weight: 800;
     }
   }
 
-  &__color-drop {
-    margin-top: 8px;
+  &__swatches {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 10px;
-    border-radius: 10px;
-    border: 1.5px solid $color-element;
-    background: $color-surface;
-    overflow: visible;
+    margin-top: 14px;
+    padding: 4px;
   }
 
-  &__color-swatch {
-    position: relative;
-    width: 28px;
-    height: 28px;
+  &__swatch {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1.5px solid $brand-border;
     border-radius: 50%;
-    border: none;
     cursor: pointer;
     transition:
       transform 0.15s,
-      border-color 0.15s,
       box-shadow 0.15s;
-    outline: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-
-    &::after {
-      content: attr(data-label);
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%) scale(0.85);
-      background: $color-text-main;
-      color: $color-card;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      padding: 3px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-      opacity: 0;
-      transition:
-        opacity 0.15s,
-        transform 0.15s;
-      z-index: 10;
-    }
 
     &:hover {
-      transform: scale(1.15);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-
-      &::after {
-        opacity: 1;
-        transform: translateX(-50%) scale(1);
-      }
+      transform: scale(1.1);
     }
 
     &--selected {
-      border-color: $color-accent;
-      box-shadow: 0 0 0 2px color-mix(in srgb, $color-accent 30%, transparent);
-      transform: scale(1.1);
+      box-shadow:
+        0 0 0 2px $brand-surface,
+        0 0 0 4px $brand-green-bright;
     }
   }
 
-  // ── Filter actions ────────────────────────────────────────────────────────
+  &__color-tip {
+    position: fixed;
+    z-index: 20;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: $brand-text;
+    color: $brand-surface;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 8px));
+  }
 
-  &__filters-actions {
+  &__toolbar {
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    @include on-desktop {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+    }
+  }
+
+  &__pills {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    margin: -12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @include on-desktop {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__pill {
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 18px;
-    border-bottom: 1px solid $color-element;
-    background: color-mix(in srgb, $color-card 92%, white);
-  }
-
-  &__filters-apply {
-    min-width: 140px;
-    padding: 8px;
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 22px;
+    border: 0;
     border-radius: 100px;
-    border: none;
-    background: $color-accent;
-    color: $color-text-buttons;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background-color: color-mix(in srgb, $color-accent 82%, black);
-    }
-  }
-
-  &__filters-reset {
-    min-width: 110px;
-    padding: 8px 14px;
-    border-radius: 100px;
-    border: 1.5px solid $color-element;
-    background: transparent;
-    font-size: 13px;
-    font-weight: 700;
-    color: $color-text-secondary;
+    background: $brand-surface;
+    box-shadow: $catalog-pill-shadow;
+    font-size: 16px;
+    font-weight: 800;
+    color: $brand-text;
+    white-space: nowrap;
     cursor: pointer;
     transition:
-      border-color 0.2s,
-      color 0.2s;
+      background-color 0.2s,
+      box-shadow 0.2s;
 
     &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
+      background: $brand-lime-soft;
+    }
+
+    &--active,
+    &--active:hover {
+      background: $brand-lime;
     }
   }
 
-  // ── Grid ──────────────────────────────────────────────────────────────────
+  &__pill-icon {
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask: url('../../../../assets/icons/icon-layers.svg') center / contain
+      no-repeat;
+  }
+
+  &__toolbar-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  &__filters-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 100px;
+    background: $brand-surface;
+    box-shadow: $catalog-shadow;
+    font-size: 14px;
+    font-weight: 700;
+    color: $brand-text;
+    cursor: pointer;
+
+    @include on-desktop {
+      display: none;
+    }
+  }
+
+  &__filters-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 100px;
+    background: $brand-lime;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  &__found {
+    margin-right: auto;
+    font-size: 14px;
+    font-weight: 500;
+    color: $brand-text-secondary;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 700;
+      color: $brand-text;
+    }
+  }
+
+  &__icon {
+    display: block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+
+    &--filters {
+      --icon: url('../../../../assets/icons/icon-filters.svg');
+
+      width: 22px;
+      height: 22px;
+    }
+
+    &--close {
+      --icon: url('../../../../assets/icons/icon-close.svg');
+    }
+
+    &--prev,
+    &--next {
+      --icon: url('../../../../assets/icons/icon-chevron-left.svg');
+    }
+
+    &--next {
+      transform: scaleX(-1);
+    }
+  }
 
   &__grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
 
     @media (min-width: 520px) {
       grid-template-columns: repeat(2, 1fr);
@@ -691,7 +491,6 @@
 
     @media (min-width: 820px) {
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
     }
 
     @include on-desktop {
@@ -703,74 +502,63 @@
     }
   }
 
-  // ── Loading ────────────────────────────────────────────────────────────────
-
-  // ── Pagination ────────────────────────────────────────────────────────────
-
   &__pagination {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     margin-top: 48px;
-    flex-wrap: wrap;
   }
 
   &__page-btn {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border-radius: 10px;
-    border: 1px solid $color-element;
-    background: $color-card;
-    color: $color-text-main;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition:
-      border-color 0.15s,
-      background-color 0.15s,
-      color 0.15s;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $brand-surface;
+    box-shadow: $catalog-shadow;
+    color: $brand-text;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
 
-    &:hover:not(:disabled):not(&--active) {
-      border-color: $color-text-main;
+    &:hover:not(:disabled) {
+      background: $brand-lime-soft;
     }
 
     &--active {
-      background: $color-text-main;
-      border-color: $color-text-main;
-      color: $color-card;
+      background: $brand-lime;
       pointer-events: none;
     }
 
     &:disabled {
-      opacity: 0.3;
+      opacity: 0.4;
       cursor: default;
     }
   }
 
   &__page-ellipsis {
-    width: 40px;
-    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $color-text-secondary;
-    font-size: 14px;
+    width: 44px;
+    height: 44px;
+    color: $brand-text-secondary;
     user-select: none;
   }
 
-  // ── Empty ──────────────────────────────────────────────────────────────────
-
   &__empty {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     padding: 64px 16px;
-    color: $color-text-secondary;
+    color: $brand-text-secondary;
     font-size: 16px;
     font-weight: 600;
   }
