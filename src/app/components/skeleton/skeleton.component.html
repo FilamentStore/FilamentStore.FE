@@ -1,56 +1,54 @@
+<ng-template #productCard>
+  <article class="skeleton__product-card">
+    <div class="skeleton__product-top">
+      <span class="skeleton__product-brand"></span>
+      <span class="skeleton__product-fav"></span>
+    </div>
+    <div class="skeleton__product-media"></div>
+    <span class="skeleton__product-color"></span>
+    <div class="skeleton__product-body">
+      <span class="skeleton__product-line skeleton__product-line--title"></span>
+      <span
+        class="skeleton__product-line skeleton__product-line--title-short"
+      ></span>
+      <div class="skeleton__product-rating">
+        <span class="skeleton__product-stars"></span>
+        <span class="skeleton__product-reviews"></span>
+      </div>
+      <div class="skeleton__product-tiers">
+        <span
+          class="skeleton__product-tier skeleton__product-tier--active"
+        ></span>
+        <span class="skeleton__product-tier"></span>
+        <span class="skeleton__product-tier"></span>
+      </div>
+      <div class="skeleton__product-actions">
+        <span class="skeleton__product-stepper"></span>
+        <span class="skeleton__product-btn"></span>
+      </div>
+    </div>
+  </article>
+</ng-template>
+
 @switch (variant) {
   @case ('product-grid') {
     <div class="skeleton skeleton--product-grid" aria-hidden="true">
       @for (_ of items; track $index) {
-        <article class="skeleton__product-card">
-          <div class="skeleton__product-media"></div>
-          <div class="skeleton__product-body">
-            <span class="skeleton__product-brand"></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title"
-            ></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title-short"
-            ></span>
-            <div class="skeleton__product-tags">
-              <span class="skeleton__product-tag"></span>
-              <span class="skeleton__product-tag"></span>
-            </div>
-            <span class="skeleton__product-price"></span>
-            <div class="skeleton__product-actions">
-              <span class="skeleton__product-btn"></span>
-              <span class="skeleton__product-icon"></span>
-            </div>
-          </div>
-        </article>
+        <ng-container [ngTemplateOutlet]="productCard" />
       }
     </div>
+  }
+
+  @case ('product-cards') {
+    @for (_ of items; track $index) {
+      <ng-container [ngTemplateOutlet]="productCard" />
+    }
   }
 
   @case ('product-slider') {
     <div class="skeleton skeleton--product-slider" aria-hidden="true">
       @for (_ of items; track $index) {
-        <article class="skeleton__product-card">
-          <div class="skeleton__product-media"></div>
-          <div class="skeleton__product-body">
-            <span class="skeleton__product-brand"></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title"
-            ></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title-short"
-            ></span>
-            <div class="skeleton__product-tags">
-              <span class="skeleton__product-tag"></span>
-              <span class="skeleton__product-tag"></span>
-            </div>
-            <span class="skeleton__product-price"></span>
-            <div class="skeleton__product-actions">
-              <span class="skeleton__product-btn"></span>
-              <span class="skeleton__product-icon"></span>
-            </div>
-          </div>
-        </article>
+        <ng-container [ngTemplateOutlet]="productCard" />
       }
     </div>
   }

@@ -217,6 +217,7 @@
             type="button"
             (click)="openFilters()"
           >
+            <span class="catalog__icon catalog__icon--filters"></span>
             Фільтри
             @if (activeFiltersCount() > 0) {
               <span class="catalog__filters-badge">{{
@@ -234,18 +235,20 @@
 
       <app-breadcrumb [items]="[{ label: 'Каталог' }]" />
 
-      @if (loading()) {
-        <app-skeleton variant="product-grid" [count]="8" />
-      }
-
-      @if (!loading() && items.length === 0) {
+      @if (items.length === 0 && loading()) {
+        <div class="catalog__grid">
+          <app-skeleton variant="product-cards" [count]="8" />
+        </div>
+      } @else if (items.length === 0) {
         <div class="catalog__empty">
           <p>Товари не знайдено</p>
         </div>
-      }
-
-      @if (!loading() && items.length > 0) {
-        <div class="catalog__grid">
+      } @else {
+        <div
+          class="catalog__grid"
+          [class.catalog__grid--loading]="loading()"
+          [attr.aria-busy]="loading()"
+        >
           @for (item of items; track item.variation.id) {
             <app-product-card
               [product]="item.product"

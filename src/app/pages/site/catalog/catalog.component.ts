@@ -280,6 +280,10 @@ export class CatalogComponent implements OnInit {
   private fetch(): void {
     this.loading.set(true);
 
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     const categoryId = [...this.selectedCategories()].join(',') || undefined;
     const brand = [...this.selectedBrands()].join(',') || undefined;
     const attrColor = [...this.selectedColors()].join(',') || undefined;
@@ -305,7 +309,6 @@ export class CatalogComponent implements OnInit {
           this.items = response.items.map(mapToCardItem);
           this.totalItems.set(response.total);
           this.totalPages.set(response.totalPages);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         },
         error: () => (this.items = []),
       });

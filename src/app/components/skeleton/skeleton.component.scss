@@ -4,11 +4,15 @@
   display: block;
 }
 
+:host(.skeleton-host--contents) {
+  display: contents;
+}
+
 .skeleton {
   &--product-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
 
     @media (min-width: 520px) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -77,30 +81,59 @@
   }
 
   &__product-card {
-    border: 1.5px solid $color-element;
-    border-radius: 16px;
-    background: $color-card;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    background: $brand-surface;
+    box-shadow: 0 4px 20px rgba(16, 24, 16, 0.08);
     overflow: hidden;
   }
 
+  &__product-top {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   &__product-media {
-    aspect-ratio: 4 / 3;
     @include skeleton-shimmer;
+
+    align-self: center;
+    width: 58%;
+    aspect-ratio: 1;
+    margin-top: 56px;
+    border-radius: 50%;
+  }
+
+  &__product-color {
+    height: 5px;
+    margin: 10px 14px 0;
+    border-radius: 100px;
   }
 
   &__product-body {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px;
+    gap: 12px;
+    padding: 10px 16px 16px;
   }
 
   &__product-brand,
+  &__product-fav,
+  &__product-color,
   &__product-line,
-  &__product-tag,
-  &__product-price,
+  &__product-stars,
+  &__product-reviews,
+  &__product-tier,
+  &__product-stepper,
   &__product-btn,
-  &__product-icon,
   &__detail-line,
   &__detail-pill,
   &__detail-price,
@@ -115,57 +148,80 @@
   }
 
   &__product-brand {
-    width: 72px;
-    height: 12px;
-    border-radius: 999px;
+    width: 96px;
+    height: 30px;
+    border-radius: 100px;
+  }
+
+  &__product-fav {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
   }
 
   &__product-line {
-    height: 14px;
+    height: 18px;
     border-radius: 8px;
 
     &--title {
-      width: 100%;
+      width: 92%;
     }
 
     &--title-short {
-      width: 74%;
+      width: 64%;
     }
   }
 
-  &__product-tags {
+  &__product-rating {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  &__product-tag {
-    width: 56px;
-    height: 22px;
-    border-radius: 999px;
+  &__product-stars {
+    width: 120px;
+    height: 20px;
+    border-radius: 100px;
   }
 
-  &__product-price {
-    width: 104px;
-    height: 30px;
-    border-radius: 10px;
+  &__product-reviews {
+    width: 72px;
+    height: 14px;
+    border-radius: 100px;
+  }
+
+  &__product-tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__product-tier {
+    height: 36px;
+    border-radius: 14px;
+
+    &--active {
+      height: 44px;
+    }
   }
 
   &__product-actions {
     display: flex;
-    gap: 8px;
-    margin-top: 8px;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  &__product-stepper {
+    width: 116px;
+    height: 44px;
+    border-radius: 100px;
   }
 
   &__product-btn {
     flex: 1;
-    height: 40px;
-    border-radius: 10px;
-  }
-
-  &__product-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    height: 44px;
+    border-radius: 100px;
   }
 
   &__category-card {
