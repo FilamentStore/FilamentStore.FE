@@ -7,7 +7,8 @@ export interface HeroFeature {
     | 'flask'
     | 'bolt'
     | 'box'
-    | 'pin';
+    | 'pin'
+    | 'shield';
   text: string;
 }
 

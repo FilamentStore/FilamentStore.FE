@@ -110,7 +110,16 @@ $icons-breakpoint: 850px;
     &::before {
       left: 0;
       right: 30px;
-      background-color: $brand-lime;
+      background:
+        linear-gradient(
+            100deg,
+            transparent 35%,
+            rgba(255, 255, 255, 0.85) 50%,
+            transparent 65%
+          ) -150%
+          0 / 60% 100% no-repeat,
+        $brand-lime;
+      transform-origin: left center;
     }
 
     &::after {
@@ -122,6 +131,25 @@ $icons-breakpoint: 850px;
         transparent 4px 9px
       );
       transform: skewX(-40deg);
+    }
+  }
+
+  &:hover &__text {
+    &::before {
+      animation: logo-line-shine 0.9s ease-out;
+    }
+
+    &::after {
+      animation: logo-line-march 0.45s linear infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover &__text {
+      &::before,
+      &::after {
+        animation: none;
+      }
     }
   }
 
@@ -403,5 +431,39 @@ $icons-breakpoint: 850px;
 
   @media (min-width: $nav-breakpoint) {
     display: none;
+  }
+}
+
+@keyframes logo-line-shine {
+  0% {
+    background-position:
+      -150% 0,
+      0 0;
+    transform: scaleX(1);
+  }
+
+  25% {
+    transform: scaleX(0.94);
+  }
+
+  55% {
+    transform: scaleX(1.02);
+  }
+
+  100% {
+    background-position:
+      250% 0,
+      0 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes logo-line-march {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: 9px;
   }
 }

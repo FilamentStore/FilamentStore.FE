@@ -37,17 +37,17 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
   {
     material: 'PETG',
     variant: 'brand',
-    title: 'Міцний і прозорий\n',
-    titleAccent: 'філамент',
+    title: 'PETG — міцність\n',
+    titleAccent: 'у кожному шарі',
     description:
-      'Стійкий до температур та хімії,\nідеальний для функціональних деталей',
+      'Надійний філамент для 3D-друку\nфункціональних деталей, технічних виробів\nта повсякденних проєктів.',
     cta: 'Обрати PETG',
     ctaLink: '/catalog',
     image: 'assets/images/baners/banner-2.png',
     features: [
-      { icon: 'thermometer', text: 'Термостійкий\nматеріал' },
-      { icon: 'flask', text: 'Стійкий\nдо хімії' },
-      { icon: 'layers', text: 'Для технічних\nдеталей' },
+      { icon: 'shield', text: 'Висока\nміцність' },
+      { icon: 'thermometer', text: 'Термостійкість' },
+      { icon: 'flask', text: 'Стійкість\nдо хімічних впливів' },
     ],
   },
   {

@@ -257,13 +257,13 @@ $delivery-glow: #2a3a0e;
     align-items: center;
     gap: 0.5em;
     margin-bottom: 22px;
-    color: rgba(255, 255, 255, 0.7);
+    color: #ffffff;
     font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.3em;
 
     b {
-      color: #ffffff;
+      color: $brand-lime;
       font-weight: 800;
     }
 
@@ -276,10 +276,6 @@ $delivery-glow: #2a3a0e;
       border-radius: 2px;
       background-color: $brand-lime;
     }
-  }
-
-  &__eyebrow-name {
-    color: rgba($brand-lime, 0.75);
   }
 
   &__title {
@@ -389,7 +385,9 @@ $delivery-glow: #2a3a0e;
     height: 34px;
     color: $brand-lime;
 
-    @each $icon in layers, diamond, truck, thermometer, flask, bolt, box, pin {
+    @each $icon in layers, diamond, truck, thermometer, flask, bolt, box, pin,
+      shield
+    {
       &--#{$icon} {
         mask-image: url('../../../../../assets/icons/icon-#{$icon}.svg');
       }

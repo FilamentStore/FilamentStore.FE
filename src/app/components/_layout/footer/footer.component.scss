@@ -237,7 +237,7 @@ $frog-right-desktop: 40px;
     &__logo-link {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
       width: fit-content;
       color: $brand-text;
       text-decoration: none;
@@ -246,33 +246,27 @@ $frog-right-desktop: 40px;
 
     &__logo-icon {
       display: block;
-      width: 62px;
-      height: 62px;
+      width: 76px;
+      height: 76px;
       object-fit: contain;
     }
 
     &__logo-text {
       display: flex;
-      flex-direction: column;
+      align-items: center;
     }
 
     &__logo-name {
-      font-size: 36px;
+      font-size: 20px;
       font-weight: 800;
       line-height: 1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
 
       span {
         color: $brand-lime-dark;
       }
-    }
-
-    &__logo-sub {
-      margin-top: 4px;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 0.08em;
     }
 
     &__text {
