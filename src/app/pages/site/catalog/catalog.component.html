@@ -39,29 +39,31 @@
       </div>
 
       <div class="catalog__filters-scroll" (scroll)="hideColorTip()">
-        @if (categoriesList().length > 0) {
+        @for (group of checkGroups(); track group.key) {
+          @let expanded = !collapsedGroups().has(group.key);
           <div class="catalog__group">
             <button
               class="catalog__group-head"
               type="button"
-              [class.catalog__group-head--open]="!isGroupCollapsed('material')"
-              (click)="toggleGroup('material')"
+              [class.catalog__group-head--open]="expanded"
+              [attr.aria-expanded]="expanded"
+              (click)="toggleGroup(group.key)"
             >
-              Матеріал
+              {{ group.title }}
               <span class="catalog__group-chevron"></span>
             </button>
-            @if (!isGroupCollapsed('material')) {
+            @if (expanded) {
               <div class="catalog__group-body">
-                @for (cat of categoriesList(); track cat.id) {
+                @for (option of group.options; track option.value) {
                   <label class="catalog__check">
                     <input
                       class="catalog__check-input"
                       type="checkbox"
-                      [checked]="selectedCategories().has(cat.id.toString())"
-                      (change)="toggleCategory(cat.id.toString())"
+                      [checked]="selection()[group.key].has(option.value)"
+                      (change)="toggleFilter(group.key, option.value)"
                     />
                     <span class="catalog__check-box"></span>
-                    <span class="catalog__check-label">{{ cat.name }}</span>
+                    <span class="catalog__check-label">{{ option.label }}</span>
                   </label>
                 }
               </div>
@@ -69,90 +71,32 @@
           </div>
         }
 
-        @if (brandsList().length > 0) {
+        @if (colors().length > 0) {
+          @let colorsExpanded = !collapsedGroups().has('color');
           <div class="catalog__group">
             <button
               class="catalog__group-head"
               type="button"
-              [class.catalog__group-head--open]="!isGroupCollapsed('brand')"
-              (click)="toggleGroup('brand')"
-            >
-              Бренд
-              <span class="catalog__group-chevron"></span>
-            </button>
-            @if (!isGroupCollapsed('brand')) {
-              <div class="catalog__group-body">
-                @for (brand of brandsList(); track brand.id) {
-                  <label class="catalog__check">
-                    <input
-                      class="catalog__check-input"
-                      type="checkbox"
-                      [checked]="selectedBrands().has(brand.name)"
-                      (change)="toggleBrand(brand.name)"
-                    />
-                    <span class="catalog__check-box"></span>
-                    <span class="catalog__check-label">{{ brand.name }}</span>
-                  </label>
-                }
-              </div>
-            }
-          </div>
-        }
-
-        @if (weightsList().length > 0) {
-          <div class="catalog__group">
-            <button
-              class="catalog__group-head"
-              type="button"
-              [class.catalog__group-head--open]="!isGroupCollapsed('weight')"
-              (click)="toggleGroup('weight')"
-            >
-              Вага
-              <span class="catalog__group-chevron"></span>
-            </button>
-            @if (!isGroupCollapsed('weight')) {
-              <div class="catalog__group-body">
-                @for (w of weightsList(); track w.slug) {
-                  <label class="catalog__check">
-                    <input
-                      class="catalog__check-input"
-                      type="checkbox"
-                      [checked]="selectedWeights().has(w.slug)"
-                      (change)="toggleWeight(w.slug)"
-                    />
-                    <span class="catalog__check-box"></span>
-                    <span class="catalog__check-label">{{ w.name }}</span>
-                  </label>
-                }
-              </div>
-            }
-          </div>
-        }
-
-        @if (colorsList().length > 0) {
-          <div class="catalog__group">
-            <button
-              class="catalog__group-head"
-              type="button"
-              [class.catalog__group-head--open]="!isGroupCollapsed('color')"
+              [class.catalog__group-head--open]="colorsExpanded"
+              [attr.aria-expanded]="colorsExpanded"
               (click)="toggleGroup('color')"
             >
               Колір
               <span class="catalog__group-chevron"></span>
             </button>
-            @if (!isGroupCollapsed('color')) {
+            @if (colorsExpanded) {
               <div class="catalog__swatches">
-                @for (color of colorsList(); track color.slug) {
+                @for (color of colors(); track color.slug) {
                   <button
                     class="catalog__swatch"
                     type="button"
                     [class.catalog__swatch--selected]="
-                      selectedColors().has(color.slug)
+                      selection().color.has(color.slug)
                     "
-                    [style.background]="swatchBg(color.hex)"
+                    [style.background]="swatchBackground(color.hex)"
                     [attr.aria-label]="color.name"
-                    [attr.aria-pressed]="selectedColors().has(color.slug)"
-                    (click)="toggleColor(color.slug)"
+                    [attr.aria-pressed]="selection().color.has(color.slug)"
+                    (click)="toggleFilter('color', color.slug)"
                     (mouseenter)="showColorTip($event, color.name)"
                     (mouseleave)="hideColorTip()"
                   ></button>
@@ -189,24 +133,28 @@
           <button
             class="catalog__pill"
             type="button"
-            [class.catalog__pill--active]="selectedCategories().size === 0"
+            [class.catalog__pill--active]="selection().category.size === 0"
             (click)="selectCategory(null)"
           >
-            <span class="catalog__pill-icon"></span>
+            <span class="catalog__pill-icon catalog__pill-icon--all"></span>
             Усі товари
           </button>
-          @for (cat of categoriesList(); track cat.id) {
+          @for (category of categoryOptions(); track category.value) {
             <button
               class="catalog__pill"
               type="button"
               [class.catalog__pill--active]="
-                selectedCategories().size === 1 &&
-                selectedCategories().has(cat.id.toString())
+                selection().category.size === 1 &&
+                selection().category.has(category.value)
               "
-              (click)="selectCategory(cat.id.toString())"
+              (click)="selectCategory(category.value)"
             >
-              <span class="catalog__pill-icon"></span>
-              {{ cat.name }}
+              <span
+                class="catalog__pill-icon catalog__pill-icon--{{
+                  ($index % pillIconCount) + 1
+                }}"
+              ></span>
+              {{ category.label }}
             </button>
           }
         </div>
@@ -235,26 +183,24 @@
 
       <app-breadcrumb [items]="[{ label: 'Каталог' }]" />
 
-      @if (items.length === 0 && loading()) {
+      @if (items().length === 0 && loading()) {
         <div class="catalog__grid">
-          <app-skeleton variant="product-cards" [count]="8" />
+          <app-skeleton variant="product-cards" [count]="skeletonCount" />
         </div>
-      } @else if (items.length === 0) {
-        <div class="catalog__empty">
-          <p>Товари не знайдено</p>
-        </div>
+      } @else if (items().length === 0) {
+        <p class="catalog__empty">Товари не знайдено</p>
       } @else {
         <div
           class="catalog__grid"
           [class.catalog__grid--loading]="loading()"
           [attr.aria-busy]="loading()"
         >
-          @for (item of items; track item.variation.id) {
+          @for (item of items(); track item.variation.id) {
             <app-product-card
               [product]="item.product"
               [variation]="item.variation"
-              [isFavorite]="favoriteVariationIds().includes(item.variation.id)"
-              [isInCart]="cartVariationIds().includes(item.variation.id)"
+              [isFavorite]="favoriteIds().has(item.variation.id)"
+              [isInCart]="cartIds().has(item.variation.id)"
               [isOnRate]="true"
               (addToCart)="onAddToCart($event)"
               (toggleFavorite)="onToggleFavorite($event)"
@@ -263,12 +209,13 @@
         </div>
 
         @if (totalPages() > 1) {
-          <nav class="catalog__pagination">
+          <nav class="catalog__pagination" aria-label="Сторінки каталогу">
             <button
-              class="catalog__page-btn catalog__page-btn--nav"
+              class="catalog__page-btn"
+              type="button"
+              aria-label="Попередня сторінка"
               [disabled]="currentPage() === 1"
               (click)="goToPage(currentPage() - 1)"
-              aria-label="Попередня сторінка"
             >
               <span class="catalog__icon catalog__icon--prev"></span>
             </button>
@@ -279,7 +226,9 @@
               } @else {
                 <button
                   class="catalog__page-btn"
+                  type="button"
                   [class.catalog__page-btn--active]="page === currentPage()"
+                  [attr.aria-current]="page === currentPage() ? 'page' : null"
                   (click)="goToPage(page)"
                 >
                   {{ page }}
@@ -288,10 +237,11 @@
             }
 
             <button
-              class="catalog__page-btn catalog__page-btn--nav"
+              class="catalog__page-btn"
+              type="button"
+              aria-label="Наступна сторінка"
               [disabled]="currentPage() === totalPages()"
               (click)="goToPage(currentPage() + 1)"
-              aria-label="Наступна сторінка"
             >
               <span class="catalog__icon catalog__icon--next"></span>
             </button>

@@ -2,6 +2,30 @@
 
 $catalog-shadow: 0 4px 20px rgba(16, 24, 16, 0.08);
 $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
+$catalog-backdrop: rgba(16, 24, 16, 0.32);
+$catalog-icons: '../../../../assets/icons';
+$catalog-pill-icons: (
+  'all': 'icon-grid',
+  '1': 'icon-layers',
+  '2': 'icon-leaf',
+  '3': 'icon-cube',
+  '4': 'icon-waves',
+  '5': 'icon-stack',
+);
+
+@mixin catalog-surface-button {
+  border: 0;
+  background: $brand-surface;
+  box-shadow: $catalog-pill-shadow;
+  color: $brand-text;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: $brand-lime-soft;
+  }
+}
 
 .catalog {
   @include content-padding-in-line;
@@ -51,7 +75,7 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
     inset: 0;
     z-index: 8;
     border: 0;
-    background: rgba(16, 24, 16, 0.32);
+    background: $catalog-backdrop;
 
     @include on-desktop {
       display: none;
@@ -372,24 +396,17 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
   }
 
   &__pill {
+    @include catalog-surface-button;
+
     display: inline-flex;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
     height: 40px;
     padding: 0 16px;
-    border: 0;
     border-radius: 100px;
-    background: $brand-surface;
-    box-shadow: $catalog-pill-shadow;
     font-size: 14px;
-    font-weight: 800;
-    color: $brand-text;
     white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color 0.2s,
-      box-shadow 0.2s;
 
     @include on-tablet {
       gap: 10px;
@@ -398,12 +415,8 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
       font-size: 16px;
     }
 
-    &:hover {
-      background: $brand-lime-soft;
-    }
-
     &--active,
-    &--active:hover {
+    &--active:hover:not(:disabled) {
       background: $brand-lime;
     }
   }
@@ -411,13 +424,22 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
   &__pill-icon {
     width: 20px;
     height: 20px;
-    background-color: currentColor;
-    mask: url('../../../../assets/icons/icon-layers.svg') center / contain
-      no-repeat;
+    background-color: $brand-green-bright;
+    mask: var(--icon) center / contain no-repeat;
 
     @include on-tablet {
       width: 24px;
       height: 24px;
+    }
+
+    .catalog__pill--active & {
+      background-color: $brand-green;
+    }
+
+    @each $modifier, $file in $catalog-pill-icons {
+      &--#{$modifier} {
+        --icon: url('#{$catalog-icons}/#{$file}.svg');
+      }
     }
   }
 
@@ -433,24 +455,15 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
   }
 
   &__filters-btn {
+    @include catalog-surface-button;
+
     display: inline-flex;
     align-items: center;
     gap: 8px;
     height: 40px;
     padding: 0 16px;
-    border: 0;
     border-radius: 100px;
-    background: $brand-surface;
-    box-shadow: $catalog-pill-shadow;
     font-size: 14px;
-    font-weight: 800;
-    color: $brand-text;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background: $brand-lime-soft;
-    }
 
     @include on-tablet {
       height: 44px;
@@ -498,19 +511,19 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
     mask: var(--icon) center / contain no-repeat;
 
     &--filters {
-      --icon: url('../../../../assets/icons/icon-filters.svg');
+      --icon: url('#{$catalog-icons}/icon-filters.svg');
 
       width: 22px;
       height: 22px;
     }
 
     &--close {
-      --icon: url('../../../../assets/icons/icon-close.svg');
+      --icon: url('#{$catalog-icons}/icon-close.svg');
     }
 
     &--prev,
     &--next {
-      --icon: url('../../../../assets/icons/icon-chevron-left.svg');
+      --icon: url('#{$catalog-icons}/icon-chevron-left.svg');
     }
 
     &--next {
@@ -565,30 +578,22 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
   }
 
   &__page-btn {
+    @include catalog-surface-button;
+
     display: flex;
     align-items: center;
     justify-content: center;
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 0;
     border-radius: 50%;
-    background: $brand-surface;
-    box-shadow: $catalog-pill-shadow;
-    color: $brand-text;
     font-size: 14px;
     font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.15s;
 
     @include on-tablet {
       width: 44px;
       height: 44px;
       font-size: 15px;
-    }
-
-    &:hover:not(:disabled) {
-      background: $brand-lime-soft;
     }
 
     &--active {
@@ -618,10 +623,9 @@ $catalog-pill-shadow: 0 2px 8px rgba(16, 24, 16, 0.08);
   }
 
   &__empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    margin: 0;
     padding: 64px 16px;
+    text-align: center;
     color: $brand-text-secondary;
     font-size: 16px;
     font-weight: 600;

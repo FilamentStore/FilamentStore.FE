@@ -19,7 +19,7 @@ export function toCatalogCardItem(item: CatalogVariationItem): CatalogCardItem {
       short_description: '',
       description: '',
       images: item.product_images,
-      status: 'publish',
+      status: item.product_status,
       slug: '',
       type: 'variable',
       attributes: [],

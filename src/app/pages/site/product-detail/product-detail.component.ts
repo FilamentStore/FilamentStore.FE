@@ -30,6 +30,7 @@ import { FavoritesActions } from '@store/favorites/favorites.actions';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 import { ROUTES } from '@app/constants/app.routes.const';
+import { switchBackground } from '@app/utils/color.util';
 
 @Component({
   selector: 'app-product-detail',
@@ -39,6 +40,7 @@ import { ROUTES } from '@app/constants/app.routes.const';
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent implements OnInit {
+  readonly swatchBackground = switchBackground;
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private location = inject(Location);
@@ -282,17 +284,6 @@ export class ProductDetailComponent implements OnInit {
 
   getColorHex(slug: string): string[] {
     return this.colors().find(c => c.slug === slug)?.hex ?? ['#ccc'];
-  }
-
-  swatchBg(hex: string[]): string {
-    if (!hex?.length) return '#ccc';
-    if (hex.length === 1) return hex[0];
-    const step = 100 / hex.length;
-    const stops = hex
-      .flatMap((h, i) => [`${h} ${i * step}%`, `${h} ${(i + 1) * step}%`])
-      .join(', ');
-
-    return `linear-gradient(135deg, ${stops})`;
   }
 
   toggleFavorite(): void {

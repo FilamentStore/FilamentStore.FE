@@ -99,7 +99,7 @@
                         [class.detail__swatch--multi]="
                           getColorHex(opt).length > 1
                         "
-                        [style.background]="swatchBg(getColorHex(opt))"
+                        [style.background]="swatchBackground(getColorHex(opt))"
                         [attr.data-label]="resolveOptionName(attr.name, opt)"
                         (click)="selectOption(attr.name, opt)"
                       ></button>
