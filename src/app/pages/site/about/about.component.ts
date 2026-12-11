@@ -18,6 +18,13 @@ export class AboutComponent implements OnInit {
     (_, i) => `assets/images/about-us/${i}.png`,
   );
 
+  readonly stats = [
+    { icon: 'truck', title: 'Доставка', text: 'по всій Україні' },
+    { icon: 'layers', title: '30+', text: 'відтінків у каталозі' },
+    { icon: 'cube', title: 'Власний відбір', text: 'перевірених матеріалів' },
+    { icon: 'bolt', title: 'Швидка', text: 'обробка замовлень' },
+  ];
+
   ngOnInit(): void {
     this.seo.set({
       title: 'Про нас',
