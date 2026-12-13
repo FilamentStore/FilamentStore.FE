@@ -30,6 +30,11 @@ import { selectCurrentUser } from '@store/auth/auth.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 import { Product, ProductVariation } from '@app/models/product.models';
 import { Address } from '@app/models/auth.models';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { parseInsufficientStock } from '@app/utils/api-error.util';
+import { productsWord } from '@app/utils/catalog.util';
+import { lineTotal, unitPrice } from '@app/utils/pricing.util';
+import { selectPriceTiers } from '@store/config/config.selectors';
 
 interface CartItem {
   product: Product;
@@ -78,24 +83,22 @@ export class CheckoutComponent implements OnInit {
   readonly cartItems = signal<CartItem[]>([]);
   readonly cartLoading = signal(true);
 
-  readonly totalPrice = computed(() =>
-    this.cartItems().reduce((sum, item) => {
-      const p = parseFloat(
-        item.variation.sale_price && item.variation.sale_price !== '0'
-          ? item.variation.sale_price
-          : item.variation.regular_price,
-      );
-      const spools = item.quantity * (item.variation.box_qty ?? 1);
+  readonly productsWord = productsWord;
 
-      return sum + (isNaN(p) ? 0 : p * spools);
-    }, 0),
+  private readonly priceTiers = this.store.selectSignal(selectPriceTiers);
+
+  private readonly tiers = computed(() => {
+    const tiers = this.priceTiers();
+
+    return tiers.length ? tiers : [FALLBACK_TIER];
+  });
+
+  readonly totalPrice = computed(() =>
+    this.cartItems().reduce((sum, item) => sum + this.getLineTotal(item), 0),
   );
 
   readonly totalCount = computed(() =>
-    this.cartItems().reduce(
-      (sum, item) => sum + item.quantity * (item.variation.box_qty ?? 1),
-      0,
-    ),
+    this.cartItems().reduce((sum, item) => sum + item.quantity, 0),
   );
 
   // ── Nova Poshta ──────────────────────────────────────────────────────────
@@ -352,22 +355,27 @@ export class CheckoutComponent implements OnInit {
     return !!ctrl && ctrl.invalid && (ctrl.dirty || ctrl.touched);
   }
 
-  getItemPrice(item: CartItem): number {
-    const p = parseFloat(
-      item.variation.sale_price && item.variation.sale_price !== '0'
-        ? item.variation.sale_price
-        : item.variation.regular_price,
+  getUnitPrice(item: CartItem): number {
+    return unitPrice(item.variation, this.tiers(), item.quantity);
+  }
+
+  getLineTotal(item: CartItem): number {
+    return lineTotal(item.variation, this.tiers(), item.quantity);
+  }
+
+  private orderErrorMessage(err: unknown): string {
+    const stock = parseInsufficientStock(err);
+    const item = this.cartItems().find(
+      i => i.variation.id === stock?.variationId,
     );
 
-    return isNaN(p) ? 0 : p;
-  }
+    if (!stock || !item) {
+      return 'Не вдалося оформити замовлення. Спробуйте ще раз.';
+    }
 
-  getBoxQty(item: CartItem): number {
-    return item.variation.box_qty ?? 1;
-  }
-
-  getTotalSpools(item: CartItem): number {
-    return item.quantity * this.getBoxQty(item);
+    return stock.available > 0
+      ? `«${item.product.name}»: на складі лише ${stock.available} шт. Змініть кількість у кошику.`
+      : `«${item.product.name}» немає в наявності. Видаліть товар з кошика.`;
   }
 
   // ── Submit ────────────────────────────────────────────────────────────────
@@ -392,7 +400,7 @@ export class CheckoutComponent implements OnInit {
         warehouse: this.selectedWarehouse()!.Description,
         items: this.cartItems().map(i => ({
           variation_id: i.variation.id,
-          quantity: i.quantity * (i.variation.box_qty ?? 1),
+          quantity: i.quantity,
         })),
         certificate: this.form.value.printerCertificate || null,
         comment: this.form.value.comment || null,
@@ -403,11 +411,9 @@ export class CheckoutComponent implements OnInit {
           this.submitting.set(false);
           this.submitted.set(true);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.submitting.set(false);
-          this.orderError.set(
-            'Не вдалося оформити замовлення. Спробуйте ще раз.',
-          );
+          this.orderError.set(this.orderErrorMessage(err));
         },
       });
   }

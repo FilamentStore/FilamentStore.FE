@@ -5,6 +5,6 @@ export const STORAGE_KEYS = {
   },
   site: {
     favorites: 'fs_favorites',
-    cart: 'fs_cart',
+    cart: 'fs_cart_v2',
   },
 } as const;

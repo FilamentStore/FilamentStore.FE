@@ -1,190 +1,176 @@
 <section class="cart">
-  <app-breadcrumb [items]="[{ label: 'Кошик' }]" />
-
-  <button class="cart__back" type="button" (click)="goBack()">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-    Назад
-  </button>
-
-  <h1 class="cart__title">Кошик</h1>
-
-  @if (loading()) {
-    <div class="cart__loading">
-      @for (i of [1, 2, 3]; track i) {
-        <div class="cart__item-skeleton"></div>
-      }
+  <div class="cart__inner">
+    <div class="cart__top">
+      <app-breadcrumb class="cart__breadcrumb" [items]="[{ label: 'Кошик' }]" />
+      <button class="cart__back" type="button" (click)="goBack()">
+        <span class="cart__back-icon" aria-hidden="true"></span>
+        Назад
+      </button>
     </div>
-  } @else if (cards().length === 0) {
-    <div class="cart__empty">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="48"
-        height="48"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-        <line x1="3" y1="6" x2="21" y2="6" />
-        <path d="M16 10a4 4 0 0 1-8 0" />
-      </svg>
-      <p>Кошик порожній</p>
-      <a class="cart__empty-cta" routerLink="/catalog">Перейти до каталогу</a>
-    </div>
-  } @else {
-    <div class="cart__layout">
-      <!-- Items list -->
-      <div class="cart__items">
-        @for (card of cards(); track card.variation.id) {
-          <div class="cart__item">
-            <button
-              class="cart__item-remove"
-              type="button"
-              aria-label="Видалити товар"
-              (click)="remove(card.variation.id)"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+
+    <h1 class="cart__title">Кошик</h1>
+
+    @if (loading()) {
+      <div class="cart__layout" aria-hidden="true">
+        <div class="cart__items">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="cart__item-skeleton"></div>
+          }
+        </div>
+        <div class="cart__aside">
+          <div class="cart__summary-skeleton"></div>
+        </div>
+      </div>
+    } @else if (cards().length === 0) {
+      <div class="cart__empty">
+        <span class="cart__empty-badge" aria-hidden="true">
+          <span class="cart__empty-icon"></span>
+        </span>
+        <p class="cart__empty-text">Кошик порожній</p>
+        <a class="cart__empty-cta" routerLink="/catalog">Перейти до каталогу</a>
+      </div>
+    } @else {
+      <div class="cart__layout">
+        <div class="cart__items">
+          @for (card of cards(); track card.variation.id) {
+            <article class="cart__item">
+              <div class="cart__item-image">
+                @if (card.variation.image?.src; as imgSrc) {
+                  <img [src]="imgSrc" [alt]="card.product.name" />
+                } @else if (card.product.images[0]?.src; as imgSrc) {
+                  <img [src]="imgSrc" [alt]="card.product.name" />
+                } @else {
+                  <span
+                    class="cart__item-image-placeholder"
+                    aria-hidden="true"
+                  ></span>
+                }
+              </div>
+
+              <div class="cart__item-info">
+                <h2 class="cart__item-name">{{ card.product.name }}</h2>
+                @if (getAttrLabel(card.variation)) {
+                  <p class="cart__item-attrs">
+                    {{ getAttrLabel(card.variation) }}
+                  </p>
+                }
+              </div>
+
+              <button
+                class="cart__item-remove"
+                type="button"
+                aria-label="Видалити товар"
+                (click)="remove(card.variation.id)"
               >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+                <span class="cart__item-remove-icon" aria-hidden="true"></span>
+              </button>
 
-            <div class="cart__item-image">
-              @if (card.variation.image?.src; as imgSrc) {
-                <img [src]="imgSrc" [alt]="card.product.name" />
-              } @else if (card.product.images[0]?.src; as imgSrc) {
-                <img [src]="imgSrc" [alt]="card.product.name" />
-              } @else {
-                <div class="cart__item-image-placeholder"></div>
-              }
-            </div>
+              <div class="cart__stepper">
+                <button
+                  class="cart__stepper-btn"
+                  type="button"
+                  aria-label="Зменшити кількість"
+                  [disabled]="card.quantity <= 1"
+                  (click)="decrement(card.variation.id)"
+                >
+                  −
+                </button>
+                <input
+                  class="cart__stepper-value"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  aria-label="Кількість, шт"
+                  [max]="getStock(card)"
+                  [disabled]="getStock(card) <= 0"
+                  [value]="card.quantity"
+                  (change)="setQuantity(card.variation.id, $event)"
+                  (blur)="setQuantity(card.variation.id, $event)"
+                />
+                <span
+                  class="cart__stepper-btn-wrap"
+                  [class.cart__stepper-btn-wrap--limit]="isAtLimit(card)"
+                  [matTooltip]="
+                    isAtLimit(card) ? 'Більшої кількості немає в наявності' : ''
+                  "
+                  matTooltipPosition="above"
+                >
+                  <button
+                    class="cart__stepper-btn"
+                    type="button"
+                    aria-label="Збільшити кількість"
+                    [disabled]="isAtLimit(card)"
+                    (click)="increment(card.variation.id)"
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
 
-            <div class="cart__item-info">
-              <p class="cart__item-name">{{ card.product.name }}</p>
-              @if (getAttrLabel(card.variation)) {
-                <p class="cart__item-attrs">
-                  {{ getAttrLabel(card.variation) }}
+              <div class="cart__item-total">
+                <p class="cart__item-price">
+                  {{ getLineTotal(card) | number: '1.0-0' }} ₴
+                </p>
+                <p class="cart__item-unit">
+                  @if (getTierLabel(card); as label) {
+                    {{ label }}:
+                  }
+                  <b>{{ getUnitPrice(card) | number: '1.0-2' }} ₴/шт</b>
+                </p>
+              </div>
+
+              @if (getStock(card) <= 0) {
+                <p class="cart__item-notes">
+                  <span class="cart__item-unavailable"
+                    >Немає в наявності. Видаліть товар, щоб оформити
+                    замовлення</span
+                  >
+                </p>
+              } @else if (getNextTier(card) || getBoxes(card)) {
+                <p class="cart__item-notes">
+                  @if (getNextTier(card); as next) {
+                    <span class="cart__item-hint"
+                      >Ще {{ next.missingQty }} шт — і ціна буде
+                      {{ next.price | number: '1.0-2' }} ₴/шт</span
+                    >
+                  }
+                  @if (getBoxes(card); as box) {
+                    <span class="cart__item-boxes">
+                      <span
+                        class="cart__item-boxes-icon"
+                        aria-hidden="true"
+                      ></span>
+                      {{ box.boxes }} ящ.
+                      @if (box.loose) {
+                        + {{ box.loose }} шт
+                      }
+                    </span>
+                  }
                 </p>
               }
-            </div>
-
-            <div
-              class="cart__item-qty"
-              matTooltip="Кількість ящиків"
-              matTooltipPosition="above"
-            >
-              <button
-                class="cart__qty-btn"
-                type="button"
-                [disabled]="card.quantity <= 1"
-                (click)="decrement(card.variation.id)"
-              >
-                −
-              </button>
-              <input
-                class="cart__qty-value"
-                type="number"
-                min="1"
-                [max]="card.variation.stock_quantity"
-                [value]="card.quantity"
-                (change)="setQuantity(card.variation.id, $event)"
-                (blur)="setQuantity(card.variation.id, $event)"
-              />
-              <span
-                class="cart__qty-btn-wrap"
-                [class.cart__qty-btn-wrap--limit]="isAtLimit(card)"
-                [matTooltip]="
-                  isAtLimit(card) ? 'Більшої кількості немає в наявності' : ''
-                "
-                matTooltipPosition="above"
-              >
-                <button
-                  class="cart__qty-btn"
-                  type="button"
-                  [disabled]="isAtLimit(card)"
-                  (click)="increment(card.variation.id)"
-                >
-                  +
-                </button>
-              </span>
-            </div>
-
-            <div class="cart__item-price">
-              <p>
-                {{
-                  getPrice(card.variation) * getTotalSpools(card)
-                    | number: '1.0-0'
-                }}
-                ₴
-              </p>
-            </div>
-
-            <div
-              class="cart__item-spools"
-              matTooltip="Загальна кількість товару"
-              matTooltipPosition="above"
-            >
-              <span class="cart__spools-formula">
-                {{ card.quantity }} × {{ getBoxQty(card.variation) }} шт.
-              </span>
-              <span class="cart__spools-total"
-                >= {{ getTotalSpools(card) }} шт.</span
-              >
-            </div>
-          </div>
-        }
-      </div>
-
-      <!-- Summary panel -->
-      <aside class="cart__aside">
-        <div class="cart__summary">
-          <p class="cart__summary-total">
-            {{ totalPrice() | number: '1.0-0' }} ₴
-          </p>
-          <p class="cart__summary-count">
-            Разом за {{ totalCount() }}
-            {{
-              totalCount() === 1
-                ? 'товар'
-                : totalCount() < 5
-                  ? 'товари'
-                  : 'товарів'
-            }}
-          </p>
-          <button
-            class="cart__checkout-btn"
-            type="button"
-            routerLink="/checkout"
-          >
-            Оформити замовлення
-          </button>
+            </article>
+          }
         </div>
-      </aside>
-    </div>
-  }
+
+        <aside class="cart__aside">
+          <div class="cart__summary">
+            <p class="cart__summary-count">
+              Разом за {{ totalCount() }} {{ productsWord(totalCount()) }}
+            </p>
+            <p class="cart__summary-total">
+              {{ totalPrice() | number: '1.0-0' }} ₴
+            </p>
+            <button
+              class="cart__checkout-btn"
+              type="button"
+              [disabled]="hasUnavailable()"
+              routerLink="/checkout"
+            >
+              Оформити замовлення
+            </button>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
 </section>

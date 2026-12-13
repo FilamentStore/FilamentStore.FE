@@ -12,6 +12,17 @@ import { BreadcrumbComponent } from '@app/components/breadcrumb/breadcrumb.compo
 import { SeoService } from '@app/services/seo.service';
 
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { productsWord } from '@app/utils/catalog.util';
+import {
+  NextTierHint,
+  boxBreakdown,
+  findTier,
+  hasSinglePrice,
+  lineTotal,
+  nextTierHint,
+  unitPrice,
+} from '@app/utils/pricing.util';
 import { ColorValue, SimpleAttributeOption } from '@app/models/config.models';
 import { Product, ProductVariation } from '@app/models/product.models';
 import { ProductsService } from '@app/services/tempService/products.service';
@@ -20,6 +31,7 @@ import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
+import { selectPriceTiers } from '@store/config/config.selectors';
 import { selectCartEntries } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 
@@ -63,27 +75,28 @@ export class CartComponent implements OnInit {
     { initialValue: {} as Record<string, SimpleAttributeOption[]> },
   );
 
+  private readonly priceTiers = this.store.selectSignal(selectPriceTiers);
+
+  private readonly tiers = computed(() => {
+    const tiers = this.priceTiers();
+
+    return tiers.length ? tiers : [FALLBACK_TIER];
+  });
+
+  readonly productsWord = productsWord;
   readonly cards = signal<CartCard[]>([]);
   readonly loading = signal(true);
 
   readonly totalCount = computed(() =>
-    this.cards().reduce(
-      (sum, c) => sum + c.quantity * (c.variation.box_qty ?? 1),
-      0,
-    ),
+    this.cards().reduce((sum, c) => sum + c.quantity, 0),
   );
 
   readonly totalPrice = computed(() =>
-    this.cards().reduce((sum, c) => {
-      const price = parseFloat(
-        c.variation.sale_price && c.variation.sale_price !== '0'
-          ? c.variation.sale_price
-          : c.variation.regular_price,
-      );
-      const spools = c.quantity * (c.variation.box_qty ?? 1);
+    this.cards().reduce((sum, c) => sum + this.getLineTotal(c), 0),
+  );
 
-      return sum + (isNaN(price) ? 0 : price * spools);
-    }, 0),
+  readonly hasUnavailable = computed(() =>
+    this.cards().some(c => this.getStock(c) <= 0),
   );
 
   ngOnInit(): void {
@@ -127,29 +140,74 @@ export class CartComponent implements OnInit {
       .pipe(map(groups => groups.flat()))
       .subscribe({
         next: cards => {
-          this.cards.set(cards);
+          this.cards.set(this.limitToStock(cards));
           this.loading.set(false);
         },
         error: () => this.loading.set(false),
       });
   }
 
-  getBoxQty(variation: ProductVariation): number {
-    return variation.box_qty ?? 1;
-  }
+  private limitToStock(cards: CartCard[]): CartCard[] {
+    const exceeded = cards.filter(c => {
+      const stock = this.getStock(c);
 
-  getTotalSpools(card: CartCard): number {
-    return card.quantity * this.getBoxQty(card.variation);
-  }
+      return stock > 0 && c.quantity > stock;
+    });
 
-  getPrice(variation: ProductVariation): number {
-    const p = parseFloat(
-      variation.sale_price && variation.sale_price !== '0'
-        ? variation.sale_price
-        : variation.regular_price,
+    if (!exceeded.length) return cards;
+
+    exceeded.forEach(c =>
+      this.store.dispatch(
+        CartActions.updateQuantity({
+          variationId: c.variation.id,
+          quantity: this.getStock(c),
+        }),
+      ),
     );
 
-    return isNaN(p) ? 0 : p;
+    this.snackBar.open(
+      'Кількість деяких товарів зменшено до наявної на складі',
+      'OK',
+      {
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      },
+    );
+
+    return cards.map(c =>
+      exceeded.includes(c) ? { ...c, quantity: this.getStock(c) } : c,
+    );
+  }
+
+  getStock(card: CartCard): number {
+    return card.variation.status === 'publish'
+      ? (card.variation.stock_quantity ?? 0)
+      : 0;
+  }
+
+  getUnitPrice(card: CartCard): number {
+    return unitPrice(card.variation, this.tiers(), card.quantity);
+  }
+
+  getLineTotal(card: CartCard): number {
+    return lineTotal(card.variation, this.tiers(), card.quantity);
+  }
+
+  getTierLabel(card: CartCard): string | null {
+    if (hasSinglePrice(card.variation, this.tiers())) return null;
+
+    return findTier(this.tiers(), card.quantity)?.label ?? null;
+  }
+
+  getNextTier(card: CartCard): NextTierHint | null {
+    const hint = nextTierHint(card.variation, this.tiers(), card.quantity);
+
+    return hint && hint.tier.min_qty <= this.getStock(card) ? hint : null;
+  }
+
+  getBoxes(card: CartCard): { boxes: number; loose: number } | null {
+    return boxBreakdown(card.quantity, card.variation.box_qty);
   }
 
   getAttrLabel(variation: ProductVariation): string {
@@ -177,10 +235,7 @@ export class CartComponent implements OnInit {
   }
 
   isAtLimit(card: CartCard): boolean {
-    return (
-      card.quantity * this.getBoxQty(card.variation) >=
-      card.variation.stock_quantity
-    );
+    return card.quantity >= this.getStock(card);
   }
 
   increment(variationId: number): void {
@@ -232,11 +287,7 @@ export class CartComponent implements OnInit {
     const rawValue = input?.value ?? '';
     let qty = parseInt(rawValue, 10);
 
-    const maxBoxes = Math.floor(
-      card.variation.stock_quantity / this.getBoxQty(card.variation),
-    );
-
-    if (!isNaN(qty) && qty > maxBoxes) {
+    if (!isNaN(qty) && qty > this.getStock(card)) {
       if (input) {
         input.value = String(card.quantity);
       }
