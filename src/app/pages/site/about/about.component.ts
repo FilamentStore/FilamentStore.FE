@@ -26,6 +26,10 @@ export class AboutComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     this.seo.set({
       title: 'Про нас',
       description:

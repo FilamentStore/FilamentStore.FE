@@ -1,22 +1,18 @@
 <div class="account">
   <div class="account__inner">
     <div class="account__top">
-      <app-breadcrumb [items]="[{ label: 'Кабінет' }]" />
-      <button
-        type="button"
-        class="account__btn account__btn--ghost"
-        (click)="logout()"
-      >
-        <img
-          src="assets/icons/icon-logout.svg"
-          alt=""
-          class="account__btn-icon"
-        />
+      <app-breadcrumb
+        class="account__breadcrumb"
+        [items]="[{ label: 'Кабінет' }]"
+      />
+      <button type="button" class="account__logout" (click)="logout()">
+        <span class="account__logout-icon" aria-hidden="true"></span>
         Вийти
       </button>
     </div>
 
-    <!-- ── Особисті дані ─────────────────────────────────────────────── -->
+    <h1 class="account__title">Кабінет</h1>
+
     <section class="account__card">
       <div class="account__card-header">
         <h2 class="account__card-title">Особисті дані</h2>
@@ -26,15 +22,6 @@
             class="account__btn account__btn--ghost"
             (click)="startEditProfile()"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-            </svg>
             Редагувати
           </button>
         }
@@ -45,70 +32,74 @@
       } @else {
         <form [formGroup]="profileForm" (ngSubmit)="submitProfile()">
           <div class="account__profile-grid">
-            <div class="account__profile-col">
-              <div class="account__field-row">
-                <span class="account__field-label"
-                  >Ім'я <span class="account__required">*</span></span
-                >
-                <input
-                  class="account__input"
-                  [class.account__input--error]="isProfileInvalid('name')"
-                  type="text"
-                  [readonly]="!editingProfile()"
-                  [tabIndex]="editingProfile() ? 0 : -1"
-                  formControlName="name"
-                />
-                @if (isProfileInvalid('name')) {
-                  <span class="account__error">Мінімум 2 символи</span>
-                }
-              </div>
-
-              <div class="account__field-row">
-                <span class="account__field-label">Email</span>
-                <span class="account__field-value">{{ user()!.email }}</span>
-              </div>
-
-              <div class="account__field-row">
-                <span class="account__field-label">Телефон</span>
-                <input
-                  class="account__input"
-                  [class.account__input--error]="isProfileInvalid('phone')"
-                  type="text"
-                  placeholder="Не вказано"
-                  [readonly]="!editingProfile()"
-                  [tabIndex]="editingProfile() ? 0 : -1"
-                  formControlName="phone"
-                />
-                @if (isProfileInvalid('phone')) {
-                  <span class="account__error">Невірний формат телефону</span>
-                }
-              </div>
+            <div class="account__field">
+              <label class="account__label" for="profileName"
+                >Ім'я <span class="account__required">*</span></label
+              >
+              <input
+                id="profileName"
+                class="account__input"
+                [class.account__input--error]="isProfileInvalid('name')"
+                type="text"
+                [readonly]="!editingProfile()"
+                [tabIndex]="editingProfile() ? 0 : -1"
+                formControlName="name"
+              />
+              @if (isProfileInvalid('name')) {
+                <span class="account__error">Мінімум 2 символи</span>
+              }
             </div>
 
-            <div class="account__profile-col">
-              <div class="account__field-row">
-                <span class="account__field-label">Telegram</span>
-                <input
-                  class="account__input"
-                  type="text"
-                  placeholder="Не вказано"
-                  [readonly]="!editingProfile()"
-                  [tabIndex]="editingProfile() ? 0 : -1"
-                  formControlName="telegram"
-                />
-              </div>
+            <div class="account__field">
+              <span class="account__label">Email</span>
+              <span class="account__field-value">{{ user()!.email }}</span>
+            </div>
 
-              <div class="account__field-row">
-                <span class="account__field-label">Посвідчення друкаря</span>
-                <input
-                  class="account__input"
-                  type="text"
-                  placeholder="Не вказано"
-                  [readonly]="!editingProfile()"
-                  [tabIndex]="editingProfile() ? 0 : -1"
-                  formControlName="certif"
-                />
-              </div>
+            <div class="account__field">
+              <label class="account__label" for="profilePhone">Телефон</label>
+              <input
+                id="profilePhone"
+                class="account__input"
+                [class.account__input--error]="isProfileInvalid('phone')"
+                type="text"
+                placeholder="Не вказано"
+                [readonly]="!editingProfile()"
+                [tabIndex]="editingProfile() ? 0 : -1"
+                formControlName="phone"
+              />
+              @if (isProfileInvalid('phone')) {
+                <span class="account__error">Невірний формат телефону</span>
+              }
+            </div>
+
+            <div class="account__field">
+              <label class="account__label" for="profileTelegram"
+                >Telegram</label
+              >
+              <input
+                id="profileTelegram"
+                class="account__input"
+                type="text"
+                placeholder="Не вказано"
+                [readonly]="!editingProfile()"
+                [tabIndex]="editingProfile() ? 0 : -1"
+                formControlName="telegram"
+              />
+            </div>
+
+            <div class="account__field">
+              <label class="account__label" for="profileCertif"
+                >Посвідчення друкаря</label
+              >
+              <input
+                id="profileCertif"
+                class="account__input"
+                type="text"
+                placeholder="Не вказано"
+                [readonly]="!editingProfile()"
+                [tabIndex]="editingProfile() ? 0 : -1"
+                formControlName="certif"
+              />
             </div>
           </div>
 
@@ -140,7 +131,6 @@
       }
     </section>
 
-    <!-- ── Адреси доставки ───────────────────────────────────────────── -->
     <section class="account__card">
       <div class="account__card-header">
         <h2 class="account__card-title">Адреси доставки</h2>
@@ -149,96 +139,64 @@
           class="account__btn account__btn--primary"
           (click)="openAddAddress()"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          Додати адресу
+          + Додати адресу
         </button>
       </div>
 
       @if (addresses().length === 0) {
         <p class="account__hint">Ще немає збережених адрес</p>
       } @else {
-        <div class="account__table-wrap">
-          <table class="account__table">
-            <thead>
+        <table class="account__table">
+          <thead>
+            <tr>
+              <th>Місто</th>
+              <th>Відділення / Склад</th>
+              <th>За замовчуванням</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (address of addresses(); track address.id) {
               <tr>
-                <th>Місто</th>
-                <th>Відділення / Склад</th>
-                <th>За замовчуванням</th>
-                <th>Дії</th>
+                <td data-label="Місто">{{ address.city }}</td>
+                <td data-label="Відділення">{{ address.warehouse }}</td>
+                <td [class.account__cell-empty]="!address.isDefault">
+                  @if (address.isDefault) {
+                    <span class="account__badge account__badge--success"
+                      >За замовчуванням</span
+                    >
+                  }
+                </td>
+                <td>
+                  <div class="account__row-actions">
+                    <button
+                      type="button"
+                      class="account__link-btn"
+                      aria-label="Редагувати адресу"
+                      (click)="openEditAddress(address)"
+                    >
+                      Змінити
+                    </button>
+                    <button
+                      type="button"
+                      class="account__icon-btn account__icon-btn--danger"
+                      aria-label="Видалити адресу"
+                      (click)="deleteAddress(address)"
+                    >
+                      <span
+                        class="account__icon account__icon--close"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (address of addresses(); track address.id) {
-                <tr>
-                  <td>{{ address.city }}</td>
-                  <td>{{ address.warehouse }}</td>
-                  <td>
-                    @if (address.isDefault) {
-                      <span class="account__badge account__badge--success"
-                        >За замовчуванням</span
-                      >
-                    }
-                  </td>
-                  <td>
-                    <div class="account__row-actions">
-                      <button
-                        type="button"
-                        class="account__icon-btn"
-                        aria-label="Редагувати адресу"
-                        (click)="openEditAddress(address)"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path d="M12 20h9" />
-                          <path
-                            d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"
-                          />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        class="account__icon-btn account__icon-btn--danger"
-                        aria-label="Видалити адресу"
-                        (click)="deleteAddress(address)"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <polyline points="3 6 5 6 21 6" />
-                          <path
-                            d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"
-                          />
-                          <path d="M10 11v6" />
-                          <path d="M14 11v6" />
-                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+            }
+          </tbody>
+        </table>
       }
     </section>
 
-    <!-- ── Історія замовлень ─────────────────────────────────────────── -->
     <section class="account__card">
       <div class="account__card-header">
         <h2 class="account__card-title">Історія замовлень</h2>
@@ -249,49 +207,62 @@
       } @else if (orders().length === 0) {
         <p class="account__hint">Замовлень ще немає</p>
       } @else {
-        <div class="account__table-wrap">
-          <table class="account__table">
-            <thead>
+        <table class="account__table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Дата</th>
+              <th>Статус</th>
+              <th>Сума</th>
+              <th>Доставка</th>
+              <th>ТТН</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
               <tr>
-                <th>№ замовлення</th>
-                <th>Дата</th>
-                <th>Статус</th>
-                <th>Сума</th>
-                <th>Доставка</th>
-                <th>ТТН</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (order of orders(); track order.id) {
-                <tr>
-                  <td>#{{ order.id }}</td>
-                  <td>{{ order.created_at | date: 'dd.MM.yyyy' }}</td>
-                  <td>
+                <td class="account__cell-strong" data-label="№ замовлення">
+                  #{{ order.id }}
+                </td>
+                <td data-label="Дата">
+                  {{ order.created_at | date: 'dd.MM.yyyy' }}
+                </td>
+                <td data-label="Статус">
+                  <span
+                    class="account__badge"
+                    [class]="statusClass(order.status)"
+                    >{{ statusLabel(order.status) }}</span
+                  >
+                </td>
+                <td
+                  class="account__cell-strong account__cell-nowrap"
+                  data-label="Сума"
+                >
+                  {{ order.total }} {{ order.currency }}
+                </td>
+                <td data-label="Доставка">
+                  {{ order.city }}, {{ order.warehouse }}
+                </td>
+                <td data-label="ТТН">{{ order.ttn || '—' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="account__icon-btn"
+                    aria-label="Деталі замовлення"
+                    (click)="openOrderDetails(order)"
+                  >
                     <span
-                      class="account__badge"
-                      [class]="statusClass(order.status)"
-                      >{{ statusLabel(order.status) }}</span
-                    >
-                  </td>
-                  <td>{{ order.total }} {{ order.currency }}</td>
-                  <td>{{ order.city }}, {{ order.warehouse }}</td>
-                  <td>{{ order.ttn || '—' }}</td>
-                  <td>
-                    <button
-                      type="button"
-                      class="account__icon-btn"
-                      aria-label="Деталі замовлення"
-                      (click)="openOrderDetails(order)"
-                    >
-                      <img src="assets/icons/icon-eye.svg" alt="" />
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+                      class="account__icon account__icon--eye"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="account__icon-btn-text">Деталі</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
 
         <div class="account__pagination">
           <span class="account__pagination-info"
@@ -334,7 +305,6 @@
   </div>
 </div>
 
-<!-- ── Модалка деталей замовлення ───────────────────────────────────── -->
 @if (selectedOrder(); as order) {
   <div class="account__modal-backdrop" (click)="closeOrderDetails()"></div>
 
@@ -343,19 +313,14 @@
       <h3 class="account__modal-title">Замовлення #{{ order.id }}</h3>
       <button
         type="button"
-        class="account__modal-close"
+        class="account__icon-btn"
         (click)="closeOrderDetails()"
         aria-label="Закрити"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <span
+          class="account__icon account__icon--close"
+          aria-hidden="true"
+        ></span>
       </button>
     </div>
 
@@ -366,7 +331,10 @@
             @if (item.image?.src) {
               <img [src]="item.image!.src" [alt]="item.product_name" />
             } @else {
-              <div class="account__order-item-img--placeholder"></div>
+              <span
+                class="account__icon account__icon--placeholder"
+                aria-hidden="true"
+              ></span>
             }
           </div>
           <div class="account__order-item-info">
@@ -394,7 +362,6 @@
   </div>
 }
 
-<!-- ── Модалка адреси ───────────────────────────────────────────────── -->
 @if (showAddressModal()) {
   <div class="account__modal-backdrop" (click)="closeAddressModal()"></div>
 
@@ -405,19 +372,14 @@
       </h3>
       <button
         type="button"
-        class="account__modal-close"
+        class="account__icon-btn"
         (click)="closeAddressModal()"
         aria-label="Закрити"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <span
+          class="account__icon account__icon--close"
+          aria-hidden="true"
+        ></span>
       </button>
     </div>
 
@@ -461,12 +423,13 @@
       </div>
 
       <div class="account__field">
-        <label class="account__label"
+        <label class="account__label" for="warehouseSearch"
           >Відділення <span class="account__required">*</span></label
         >
         <div class="account__warehouse-row">
           <div class="account__autocomplete">
             <input
+              id="warehouseSearch"
               class="account__input"
               type="text"
               placeholder="Введіть адресу або номер відділення"
@@ -496,15 +459,19 @@
           </div>
           <button
             type="button"
-            class="account__map-btn"
+            class="account__btn account__btn--ghost account__btn--map"
             [disabled]="!selectedCity()"
             (click)="openMapModal()"
           >
+            <span
+              class="account__icon account__icon--pin"
+              aria-hidden="true"
+            ></span>
             На карті
           </button>
         </div>
         @if (pendingCity() && pendingWarehouse()) {
-          <span class="account__hint account__hint--current"
+          <span class="account__selected"
             >Обрано: {{ pendingCity() }}, {{ pendingWarehouse() }}</span
           >
         }

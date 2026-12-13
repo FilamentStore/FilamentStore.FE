@@ -13,6 +13,10 @@ export class ShippingComponent implements OnInit {
   private seo = inject(SeoService);
 
   ngOnInit(): void {
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     this.seo.set({
       title: 'Доставка та оплата',
       description:
