@@ -37,6 +37,12 @@ export function resolveTierPrices(
   });
 }
 
+export function discountPercent(price: number, basePrice: number): number {
+  if (basePrice <= 0 || price >= basePrice) return 0;
+
+  return Math.round((1 - price / basePrice) * 100);
+}
+
 export function tierPrices(
   v: TierPriceFields,
   tiers: readonly PriceTier[],

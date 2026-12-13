@@ -20,11 +20,17 @@ import {
 } from '@app/components/breadcrumb/breadcrumb.component';
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import {
+  discountPercent,
+  findTier,
+  resolveTierPrices,
+} from '@app/utils/pricing.util';
 import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
-import { selectBrands } from '@store/config/config.selectors';
+import { selectBrands, selectPriceTiers } from '@store/config/config.selectors';
 import { selectFavoriteVariationIds } from '@store/favorites/favorites.selectors';
 import { FavoritesActions } from '@store/favorites/favorites.actions';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
@@ -55,6 +61,8 @@ export class ProductDetailComponent implements OnInit {
   readonly loading = signal(true);
   readonly cartAnimating = signal(false);
   readonly favAnimating = signal(false);
+  readonly quantity = signal(1);
+  readonly reviewsCount = 5;
   private readonly favoriteVariationIds = toSignal(
     this.store.select(selectFavoriteVariationIds),
     { initialValue: [] as number[] },
@@ -80,6 +88,13 @@ export class ProductDetailComponent implements OnInit {
   );
   private brands = toSignal(this.store.select(selectBrands), {
     initialValue: [] as Brand[],
+  });
+  private priceTiers = this.store.selectSignal(selectPriceTiers);
+
+  private readonly tiers = computed(() => {
+    const tiers = this.priceTiers();
+
+    return tiers.length ? tiers : [FALLBACK_TIER];
   });
 
   readonly brandName = computed(() => {
@@ -126,27 +141,26 @@ export class ProductDetailComponent implements OnInit {
     );
   });
 
-  readonly currentPrice = computed(() => {
+  readonly tierRows = computed(() => {
     const v = this.activeVariation();
 
-    if (!v) return '';
-    const { sale_price, regular_price } = v;
+    if (!v) return [];
 
-    return sale_price && sale_price !== '0' && sale_price !== regular_price
-      ? sale_price
-      : regular_price;
+    const rows = resolveTierPrices(v, this.tiers());
+
+    return rows.map(row => ({
+      ...row,
+      discount: discountPercent(row.price, rows[0].price),
+    }));
   });
 
-  readonly oldPrice = computed(() => {
-    const v = this.activeVariation();
+  readonly activeTier = computed(
+    () => findTier(this.tiers(), this.quantity())?.tier ?? null,
+  );
 
-    if (!v) return null;
-    const { sale_price, regular_price } = v;
-
-    return sale_price && sale_price !== '0' && sale_price !== regular_price
-      ? regular_price
-      : null;
-  });
+  readonly maxQuantity = computed(() =>
+    Math.max(1, this.activeVariation()?.stock_quantity ?? 1),
+  );
 
   readonly stockStatus = computed(() => {
     const qty = this.activeVariation()?.stock_quantity ?? 0;
@@ -241,6 +255,7 @@ export class ProductDetailComponent implements OnInit {
 
     if (match) {
       this.activeVariation.set(match);
+      this.setQuantity(this.quantity());
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { variationId: match.id },
@@ -286,6 +301,19 @@ export class ProductDetailComponent implements OnInit {
     return this.colors().find(c => c.slug === slug)?.hex ?? ['#ccc'];
   }
 
+  setQuantity(quantity: number): void {
+    this.quantity.set(Math.min(this.maxQuantity(), Math.max(1, quantity)));
+  }
+
+  onQuantityChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const quantity = parseInt(input.value, 10);
+
+    if (!isNaN(quantity)) this.setQuantity(quantity);
+
+    input.value = String(this.quantity());
+  }
+
   toggleFavorite(): void {
     const product = this.product();
     const variation = this.activeVariation();
@@ -317,6 +345,7 @@ export class ProductDetailComponent implements OnInit {
         CartActions.add({
           productId: product.id,
           variationId: variation.id,
+          quantity: this.quantity(),
         }),
       );
       setTimeout(() => this.cartAnimating.set(false), 650);

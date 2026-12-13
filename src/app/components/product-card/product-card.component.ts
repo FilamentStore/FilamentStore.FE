@@ -15,8 +15,8 @@ import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Product, ProductVariation } from '@app/models/product.models';
 import { SimpleAttributeOption } from '@app/models/config.models';
-import { PriceTier } from '@app/models/pricing.models';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
 import { findTier, resolveTierPrices } from '@app/utils/pricing.util';
 import { playCartAnimation } from '@app/utils/cart-button-animation.util';
 import {
@@ -30,14 +30,6 @@ export interface ProductCardEvent {
   variation: ProductVariation;
   quantity: number;
 }
-
-const FALLBACK_TIER: PriceTier = {
-  tier: 1,
-  min_qty: 1,
-  max_qty: null,
-  field: 'regular_price',
-  label: 'Ціна',
-};
 
 @Component({
   selector: 'app-product-card',

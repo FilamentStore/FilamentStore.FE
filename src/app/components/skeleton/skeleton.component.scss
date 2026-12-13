@@ -70,7 +70,7 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding: 24px 0 40px;
+    padding-bottom: 40px;
   }
 
   &--search-results {
@@ -136,10 +136,9 @@
   &__product-btn,
   &__detail-line,
   &__detail-pill,
-  &__detail-price,
-  &__detail-old-price,
+  &__detail-brand,
+  &__detail-tiers,
   &__detail-button,
-  &__detail-star,
   &__search-thumb,
   &__search-line,
   &__search-brand {
@@ -248,100 +247,89 @@
     @include skeleton-shimmer;
   }
 
-  &__detail-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
   &__detail-heading {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-    flex: 1;
+    gap: 12px;
+
+    @include on-desktop {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+    }
+  }
+
+  &__detail-brand {
+    flex-shrink: 0;
+    width: 110px;
+    height: 38px;
+    border-radius: 100px;
   }
 
   &__detail-meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  &__detail-stars {
-    display: flex;
-    gap: 4px;
-  }
-
-  &__detail-star {
-    display: block;
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    @include skeleton-shimmer;
+    justify-content: space-between;
+    margin-block: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $brand-border;
   }
 
   &__detail-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-
-    @include on-tablet {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 28px;
-    }
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
 
     @include on-desktop {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: 40px;
     }
   }
 
-  &__detail-image-col {
-    width: 100%;
-
-    @include on-tablet {
-      width: 40%;
-      flex-shrink: 0;
-    }
-  }
-
   &__detail-image {
+    width: 100%;
+    max-height: 520px;
     aspect-ratio: 1;
-    border-radius: 16px;
-    border: 1.5px solid $color-element;
-    background: $color-card;
+    border-radius: 24px;
     @include skeleton-shimmer;
+
+    @include on-desktop {
+      aspect-ratio: auto;
+      height: 528px;
+      max-height: none;
+    }
   }
 
   &__detail-info-col {
     display: flex;
     flex-direction: column;
-    flex: 1;
     min-width: 0;
   }
 
   &__detail-attr {
-    margin-bottom: 10px;
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+
+    @include on-tablet {
+      grid-template-columns: 130px minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+    }
   }
 
   &__detail-line {
     height: 14px;
     border-radius: 999px;
 
-    &--brand {
-      width: 88px;
-      height: 12px;
-    }
-
     &--title {
       width: min(480px, 100%);
-      height: 20px;
+      height: 28px;
       border-radius: 8px;
+    }
+
+    &--rating {
+      width: 180px;
+      height: 20px;
     }
 
     &--id {
@@ -352,7 +340,6 @@
     &--label {
       width: 80px;
       height: 12px;
-      margin-bottom: 8px;
     }
 
     &--medium {
@@ -361,14 +348,6 @@
 
     &--short {
       width: 58%;
-    }
-
-    &--spec-key {
-      width: 120px;
-    }
-
-    &--spec-val {
-      width: 160px;
     }
 
     &--desc-title {
@@ -382,77 +361,53 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 8px;
   }
 
   &__detail-pill {
     width: 72px;
-    height: 32px;
+    height: 36px;
     border-radius: 999px;
   }
 
-  &__detail-divider {
-    height: 1px;
-    margin: 10px 0;
-    background: $color-element;
-  }
+  &__detail-tiers {
+    height: 140px;
+    margin-top: 6px;
+    border-radius: 20px;
 
-  &__detail-prices {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  &__detail-price {
-    width: 140px;
-    height: 30px;
-    border-radius: 10px;
-  }
-
-  &__detail-old-price {
-    width: 80px;
-    height: 20px;
-    border-radius: 999px;
+    @include on-tablet {
+      height: 86px;
+    }
   }
 
   &__detail-actions {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
   }
 
   &__detail-button {
-    height: 44px;
+    height: 48px;
     border-radius: 100px;
+
+    &--qty {
+      width: 100%;
+
+      @include on-tablet {
+        width: 148px;
+      }
+    }
 
     &--cart {
       flex: 1;
+
+      @include on-tablet {
+        flex: 0 1 260px;
+      }
     }
 
     &--fav {
-      width: 44px;
-      flex: 0 0 44px;
-    }
-  }
-
-  &__detail-specs {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin-top: 16px;
-    border: 1.5px solid $color-element;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  &__detail-spec-row {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    padding: 10px 14px;
-
-    & + & {
-      border-top: 1px solid $color-element;
+      flex: 0 0 48px;
     }
   }
 
