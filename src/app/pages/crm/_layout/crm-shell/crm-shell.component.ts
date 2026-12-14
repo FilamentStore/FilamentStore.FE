@@ -15,12 +15,10 @@ import { Store } from '@ngrx/store';
 import { AuthService } from '@app/services/auth/auth.service';
 import { ROUTES } from '@app/constants/app.routes.const';
 import { selectCurrentUser } from '@store/auth/auth.selectors';
-
-interface NavItem {
-  label: string;
-  icon: string;
-  route: string;
-}
+import {
+  CRM_CONFIG_NAV_ITEMS,
+  CRM_NAV_ITEMS,
+} from '@constants/crm/layout.const';
 
 @Component({
   selector: 'app-crm-shell',
@@ -48,36 +46,8 @@ export class CrmShellComponent {
   public configOpen = signal(false);
   public currentUser = this.store.selectSignal(selectCurrentUser);
 
-  public navItems: NavItem[] = [
-    {
-      label: 'Дашборд',
-      icon: 'dashboard',
-      route: `/${ROUTES.crm.root}/${ROUTES.crm.dashboard}`,
-    },
-    {
-      label: 'Замовлення',
-      icon: 'receipt_long',
-      route: `/${ROUTES.crm.root}/${ROUTES.crm.orders}`,
-    },
-    {
-      label: 'Продукти',
-      icon: 'inventory_2',
-      route: `/${ROUTES.crm.root}/${ROUTES.crm.products.root}`,
-    },
-  ];
-
-  public configItems: NavItem[] = [
-    {
-      label: 'Атрибути',
-      icon: 'tune',
-      route: `/${ROUTES.crm.root}/${ROUTES.crm.configuration.root}/${ROUTES.crm.configuration.attributes}`,
-    },
-    {
-      label: 'Категорії',
-      icon: 'category',
-      route: `/${ROUTES.crm.root}/${ROUTES.crm.configuration.root}/${ROUTES.crm.configuration.categories}`,
-    },
-  ];
+  public readonly navItems = CRM_NAV_ITEMS;
+  public readonly configItems = CRM_CONFIG_NAV_ITEMS;
 
   toggleSidenav(): void {
     this.sidenavOpen.update(v => !v);

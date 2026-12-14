@@ -1,29 +1,71 @@
 <div class="about">
-  <div class="about__breadcrumb">
-    <app-breadcrumb [items]="[{ label: 'Про нас' }]" />
-  </div>
-
-  <!-- Hero -->
   <section class="about__hero">
-    <div class="about__hero-inner">
-      <span class="about__hero-tag">FilamentStore</span>
-      <h1 class="about__hero-title">
-        Тільки той пластик,<br />якому можна довіряти
-      </h1>
-      <p class="about__hero-sub">
-        Надійний постачальник матеріалів для 3D-друку
-      </p>
-      <a class="about__hero-cta" routerLink="/catalog">Переглянути каталог</a>
+    <div class="about__hero-wave" aria-hidden="true">
+      <span class="about__hero-wave-fill"></span>
+      <span class="about__hero-wave-line"></span>
     </div>
-    <div class="about__hero-blob about__hero-blob--1" aria-hidden="true"></div>
-    <div class="about__hero-blob about__hero-blob--2" aria-hidden="true"></div>
+
+    <div class="about__breadcrumb">
+      <app-breadcrumb [items]="[{ label: 'Про нас' }]" />
+    </div>
+
+    <div class="about__hero-inner">
+      <div class="about__hero-content">
+        <span class="about__hero-eyebrow">Про нас</span>
+        <h1 class="about__hero-title">
+          Тільки той пластик,<br />якому можна довіряти
+        </h1>
+        <img
+          class="about__hero-swoosh"
+          src="assets/images/home/print-swoosh.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <p class="about__hero-sub">
+          Надійний постачальник матеріалів для 3D&#8209;друку
+        </p>
+        <a class="about__hero-cta" routerLink="/catalog">
+          <span class="about__hero-cta-text">Переглянути каталог</span>
+          <span class="about__hero-cta-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div class="about__hero-media" aria-hidden="true">
+        <img
+          class="about__hero-arc"
+          src="assets/images/home/print-arc-right.svg"
+          alt=""
+        />
+        <img
+          class="about__hero-robot"
+          src="assets/images/about-us/robot.png"
+          width="1448"
+          height="1086"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
   </section>
 
-  <!-- Story -->
   <section class="about__story">
     <div class="about__story-inner">
-      <div class="about__story-label">Хто ми</div>
+      <figure class="about__story-media">
+        <img
+          class="about__story-img"
+          src="assets/images/about-us/about-us-2.png"
+          width="1672"
+          height="941"
+          alt="3D-принтер друкує виріб лаймовим філаментом"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="about__story-badge" aria-hidden="true"></span>
+      </figure>
+
       <div class="about__story-body">
+        <span class="about__story-label">Хто ми</span>
         <p>
           filamentstore.com.ua — надійний постачальник пластику для 3D-друку. Ми
           спеціалізуємося на продажі якісних матеріалів, які забезпечують
@@ -43,7 +85,87 @@
     </div>
   </section>
 
-  <!-- Carousel -->
+  <section class="about__mission">
+    <div class="about__mission-waves" aria-hidden="true">
+      <img
+        class="about__mission-wave about__mission-wave--back"
+        src="assets/images/home/print-wave-back.svg"
+        alt=""
+        loading="lazy"
+      />
+      <img
+        class="about__mission-wave about__mission-wave--front"
+        src="assets/images/home/print-wave-front.svg"
+        alt=""
+        loading="lazy"
+      />
+    </div>
+
+    <div
+      class="about__mission-side about__mission-side--left"
+      aria-hidden="true"
+    >
+      <img
+        class="about__mission-arc"
+        src="assets/images/home/print-arc-left.svg"
+        alt=""
+        loading="lazy"
+      />
+      <img
+        class="about__mission-spool"
+        src="assets/images/green-file.png"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <div
+      class="about__mission-side about__mission-side--right"
+      aria-hidden="true"
+    >
+      <img
+        class="about__mission-arc"
+        src="assets/images/home/print-arc-right.svg"
+        alt=""
+        loading="lazy"
+      />
+      <img
+        class="about__mission-spool"
+        src="assets/images/catalog-spool.png"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <div class="about__mission-inner">
+      <span class="about__mission-icon" aria-hidden="true"></span>
+      <h2 class="about__mission-title">Наша мета</h2>
+      <p class="about__mission-text">
+        Зробити якісний пластик доступним і допомогти вам отримувати ідеальний
+        результат у кожному проєкті.
+      </p>
+    </div>
+  </section>
+
+  <section class="about__stats" aria-label="FilamentStore у цифрах">
+    <ul class="about__stats-list">
+      @for (stat of stats; track stat.title) {
+        <li class="about__stat">
+          <span
+            class="about__stat-icon about__stat-icon--{{ stat.icon }}"
+            aria-hidden="true"
+          ></span>
+          <div class="about__stat-body">
+            <strong class="about__stat-title">{{ stat.title }}</strong>
+            <span class="about__stat-text">{{ stat.text }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
   <section class="about__carousel">
     <div class="about__carousel-wrap">
       <div class="about__track">
@@ -53,36 +175,16 @@
               [src]="photo"
               alt="FilamentStore матеріал"
               class="about__slide-img"
+              loading="lazy"
             />
           </figure>
         }
         @for (photo of photos; track photo) {
           <figure class="about__slide" aria-hidden="true">
-            <img [src]="photo" alt="" class="about__slide-img" />
+            <img [src]="photo" alt="" class="about__slide-img" loading="lazy" />
           </figure>
         }
       </div>
-    </div>
-  </section>
-
-  <!-- Mission -->
-  <section class="about__mission">
-    <div class="about__mission-inner">
-      <div class="about__mission-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none">
-          <path
-            d="M24 4L30 18H44L33 27L37 41L24 32L11 41L15 27L4 18H18L24 4Z"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </div>
-      <h2 class="about__mission-title">Наша мета</h2>
-      <p class="about__mission-text">
-        Зробити якісний пластик доступним і допомогти вам отримувати ідеальний
-        результат у кожному проєкті.
-      </p>
     </div>
   </section>
 </div>

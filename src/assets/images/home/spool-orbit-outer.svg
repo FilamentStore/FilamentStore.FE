@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">
+      <feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#b5eb00" />
+    </filter>
+  </defs>
+  <circle cx="100" cy="100" r="96" stroke="#b5eb00" stroke-opacity="0.85" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="150 60 40 120 90 143" />
+  <circle cx="100" cy="100" r="90" stroke="#b5eb00" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round" stroke-dasharray="60 90 110 343" />
+  <circle cx="100" cy="100" r="96" stroke="#b5eb00" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 7 0 7 0 7 0 582" transform="rotate(-70 100 100)" />
+  <circle cx="173.5" cy="38.3" r="2.6" fill="#f2ffc4" filter="url(#glow)" />
+  <circle cx="26.5" cy="161.7" r="2.2" fill="#f2ffc4" filter="url(#glow)" />
+</svg>

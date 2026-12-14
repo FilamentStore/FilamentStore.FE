@@ -1,33 +1,122 @@
 <section class="categories">
-  <h2 class="categories__title">Категорії</h2>
+  <header class="categories__head">
+    <div class="categories__heading">
+      <h2 class="categories__title">
+        Оберіть свій
+        <span class="categories__mark"
+          >матеріал<img
+            class="categories__curve"
+            src="assets/images/home/categories-curve.svg"
+            alt=""
+            aria-hidden="true"
+        /></span>
+      </h2>
+      <p class="categories__subtitle">
+        Від простих прототипів до гнучких і технічних деталей
+      </p>
+    </div>
 
-  @if (loading) {
-    <app-skeleton variant="categories" [count]="6" />
+    @if (!loading() && categories().length) {
+      <div
+        #stock
+        class="categories__stock"
+        [class.categories__stock--visible]="stockVisible()"
+      >
+        <span class="categories__stock-count">{{ pad(shownCount()) }}</span>
+        <span class="categories__stock-text"
+          >{{ stockLabel()[0] }}<br />{{ stockLabel()[1] }}</span
+        >
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <app-skeleton variant="categories" [count]="4" />
   } @else {
-    <div class="categories__grid">
-      @for (cat of categories; track cat.id) {
+    <div
+      class="categories__grid"
+      [style.--span-2]="spans()[2]"
+      [style.--span-3]="spans()[3]"
+      [style.--span-4]="spans()[4]"
+    >
+      @for (cat of categories(); track cat.id) {
         <a
           class="categories__card"
           [routerLink]="['/catalog']"
           [queryParams]="{ category_id: cat.id }"
         >
-          <div class="categories__info">
-            <span class="categories__name">{{ cat.name }}</span>
-            <span class="categories__cta">Переглянути</span>
-          </div>
-
-          @if (cat.image) {
-            <div class="categories__media">
+          <div class="categories__media">
+            @if (cat.image) {
               <img
                 class="categories__img"
                 [src]="cat.image.src"
-                [alt]="cat.name"
+                [alt]="cat.image.alt || cat.name"
                 loading="lazy"
               />
-            </div>
-          }
+            } @else {
+              <span class="categories__placeholder" aria-hidden="true"></span>
+            }
+          </div>
+
+          <div class="categories__footer">
+            <span class="categories__name">{{ cat.name }}</span>
+            <span class="categories__arrow" aria-hidden="true">
+              <span class="categories__arrow-text">До каталогу</span>
+              <span class="categories__arrow-icon"></span>
+            </span>
+          </div>
         </a>
       }
+
+      <a class="categories__catalog" routerLink="/catalog">
+        <div class="categories__catalog-inner">
+          <div class="categories__catalog-body">
+            <span class="categories__catalog-eyebrow">Каталог</span>
+            <h3 class="categories__catalog-title">
+              Усі кольори та матеріали<br />в одному <span>місці</span>
+            </h3>
+            <span class="categories__catalog-short">Весь<br />каталог</span>
+            <p class="categories__catalog-desc">
+              Обирайте за матеріалом, кольором і призначенням.
+            </p>
+            <span class="categories__catalog-cta">
+              Перейти до каталогу
+              <span
+                class="categories__catalog-cta-arrow"
+                aria-hidden="true"
+              ></span>
+            </span>
+            <span class="categories__catalog-arrow" aria-hidden="true"></span>
+          </div>
+
+          <div class="categories__spool" aria-hidden="true">
+            <span class="categories__spool-glow"></span>
+
+            <img
+              class="categories__spool-orbit categories__spool-orbit--outer"
+              src="assets/images/home/spool-orbit-outer.svg"
+              alt=""
+              loading="lazy"
+            />
+
+            <img
+              class="categories__spool-orbit categories__spool-orbit--inner"
+              src="assets/images/home/spool-orbit-inner.svg"
+              alt=""
+              loading="lazy"
+            />
+
+            <span class="categories__spool-disc">
+              <img
+                class="categories__spool-img"
+                src="assets/images/catalog-spool.png"
+                alt=""
+                loading="lazy"
+              />
+            </span>
+          </div>
+        </div>
+      </a>
     </div>
   }
 </section>

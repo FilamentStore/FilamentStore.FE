@@ -1,0 +1,88 @@
+<section
+  class="print-divider"
+  [class.print-divider--visible]="visible()"
+  [class.print-divider--paused]="!inView()"
+>
+  <div class="print-divider__waves" aria-hidden="true">
+    <img
+      class="print-divider__wave print-divider__wave--back"
+      src="assets/images/home/print-wave-back.svg"
+      alt=""
+      loading="lazy"
+    />
+    <img
+      class="print-divider__wave print-divider__wave--front"
+      src="assets/images/home/print-wave-front.svg"
+      alt=""
+      loading="lazy"
+    />
+  </div>
+
+  <div class="print-divider__inner">
+    <div class="print-divider__left" aria-hidden="true">
+      <img
+        class="print-divider__arc"
+        src="assets/images/home/print-arc-left.svg"
+        alt=""
+        loading="lazy"
+      />
+      <img
+        class="print-divider__left-image"
+        src="assets/images/print-divider/left.png"
+        width="678"
+        height="530"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <div class="print-divider__center">
+      <p class="print-divider__title">
+        Все для вашого
+        <span class="print-divider__accent"
+          >3D-друку<img
+            class="print-divider__sparks"
+            src="assets/images/home/print-sparks.svg"
+            alt=""
+            aria-hidden="true"
+        /></span>
+      </p>
+
+      <img
+        class="print-divider__swoosh"
+        src="assets/images/home/print-swoosh.svg"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+      />
+    </div>
+
+    <div class="print-divider__right" aria-hidden="true">
+      <img
+        class="print-divider__arc"
+        src="assets/images/home/print-arc-right.svg"
+        alt=""
+        loading="lazy"
+      />
+      <img
+        class="print-divider__items"
+        src="assets/images/print-divider/items.png"
+        width="551"
+        height="324"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="print-divider__head"
+        src="assets/images/print-divider/head.png"
+        width="460"
+        height="232"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>

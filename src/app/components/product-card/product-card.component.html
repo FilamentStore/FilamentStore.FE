@@ -1,5 +1,35 @@
 <article class="card" (click)="navigateToDetail()">
-  <!-- ── Image ──────────────────────────────────────────────────────────── -->
+  <div class="card__top">
+    @if (brandName()) {
+      <span class="card__brand">{{ brandName() }}</span>
+    }
+    <div class="card__fav-wrap">
+      <button
+        class="card__btn-fav"
+        [class.card__btn-fav--active]="isFavorite()"
+        [class.card__btn-fav--animating]="favAnimating()"
+        (click)="onToggleFavorite(); $event.stopPropagation()"
+        [attr.aria-label]="
+          isFavorite() ? 'Прибрати з обраного' : 'Додати в обране'
+        "
+      >
+        <svg viewBox="0 0 24 24" width="26" height="26">
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            [attr.fill]="isFavorite() ? 'currentColor' : 'none'"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+      </button>
+      @if (favAnimating()) {
+        <span class="card__heart card__heart--1">♥</span>
+        <span class="card__heart card__heart--2">♥</span>
+        <span class="card__heart card__heart--3">♥</span>
+      }
+    </div>
+  </div>
+
   <div class="card__image-wrapper">
     @if (image(); as img) {
       <img
@@ -10,119 +40,103 @@
       />
     } @else {
       <div class="card__image-placeholder">
-        <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
-          <circle
-            cx="24"
-            cy="24"
-            r="18"
-            stroke="currentColor"
-            stroke-width="2.5"
-          />
-          <circle
-            cx="24"
-            cy="24"
-            r="7"
-            stroke="currentColor"
-            stroke-width="2"
-          />
-          <path
-            d="M6 24 Q10 12 24 12"
-            stroke="currentColor"
-            stroke-width="1.5"
-            fill="none"
-          />
-        </svg>
+        <img src="assets/icons/icon-image-placeholder.svg" alt="" />
         <span>Немає фото</span>
       </div>
     }
-
-    <!-- Color strip at bottom of image -->
-    @if (colorSwatchBg()) {
-      <div class="card__color-strip" [style.background]="colorSwatchBg()"></div>
-    }
-
-    <!-- Stock badge -->
-    @if (stockStatus() !== 'in') {
-      <span
-        class="card__stock-badge"
-        [class.card__stock-badge--out]="stockStatus() === 'out'"
-      >
-        {{ stockStatus() === 'out' ? 'Немає' : 'Закінчується' }}
-      </span>
-    }
-
-    <!-- Discount badge -->
-    @if (discountPercent()) {
-      <span class="card__sale-badge">-{{ discountPercent() }}%</span>
-    }
   </div>
 
-  <!-- ── Body ───────────────────────────────────────────────────────────── -->
+  @if (colorSwatchBg()) {
+    <div
+      class="card__color-line"
+      [style.background]="colorSwatchBg()"
+      [title]="colorAttr()?.name ?? ''"
+    ></div>
+  }
+
   <div class="card__body">
-    @if (brandName()) {
-      <p class="card__brand">{{ brandName() }}</p>
-    }
     <h4 class="card__name">{{ displayName() }}</h4>
 
-    <!-- Specs: color swatch + diameter + weight -->
-    <div class="card__specs">
-      @if (colorSwatchBg()) {
-        <span
-          class="card__swatch"
-          [class.card__swatch--multi]="(colorAttr()?.hex?.length ?? 0) > 1"
-          [style.background]="colorSwatchBg()"
-          [title]="colorAttr()?.name ?? ''"
-        ></span>
-      }
-      @if (weightAttr()) {
-        <span class="card__spec-tag">{{ weightAttr() }}</span>
-      }
-    </div>
-
-    <!-- Price -->
-    <div class="card__prices">
-      <span class="card__price-current">{{ currentPrice() }} грн</span>
-      @if (oldPrice()) {
-        <span class="card__price-old">{{ oldPrice() }} грн</span>
-      }
-    </div>
-
     @if (isOnRate()) {
-      <div class="card__rating" aria-label="Відгуків: 5">
+      <div class="card__rating">
         <span class="card__rating-stars" aria-hidden="true">
-          @for (active of [true, true, true, true, true]; track $index) {
-            <img
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <svg
               class="card__rating-star"
-              [class.card__rating-star--muted]="!active"
-              [src]="
-                active
-                  ? 'assets/icons/icon-star-active.svg'
-                  : 'assets/icons/icon-star.svg'
-              "
-              alt=""
-            />
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+            >
+              <path
+                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
+                fill="currentColor"
+              />
+            </svg>
           }
         </span>
         <span class="card__rating-reviews">Відгуків: 5</span>
       </div>
     }
 
-    <!-- Actions -->
+    <ul class="card__tiers">
+      @for (row of tierRows(); track row.tier.tier; let i = $index) {
+        <li
+          class="card__tier"
+          [class.card__tier--active]="row.tier.tier === activeTier()"
+        >
+          <span
+            class="card__tier-icon"
+            [class.card__tier-icon--box]="i === 0"
+            [class.card__tier-icon--boxes]="i === 1"
+            [class.card__tier-icon--pallet]="i > 1"
+            aria-hidden="true"
+          ></span>
+          <span class="card__tier-label">{{ row.tier.label }}</span>
+          <span class="card__tier-price">{{ row.price }} грн</span>
+        </li>
+      }
+    </ul>
+
     <div class="card__actions">
+      <div class="card__qty" (click)="$event.stopPropagation()">
+        <div class="card__stepper">
+          <button
+            class="card__stepper-btn"
+            [disabled]="quantity() <= 1 || isOutOfStock()"
+            (click)="changeQuantity(-1)"
+            aria-label="Зменшити кількість"
+          >
+            −
+          </button>
+          <span class="card__stepper-value">{{ quantity() }}</span>
+          <button
+            class="card__stepper-btn"
+            [disabled]="quantity() >= maxQuantity() || isOutOfStock()"
+            (click)="changeQuantity(1)"
+            aria-label="Збільшити кількість"
+          >
+            +
+          </button>
+        </div>
+        <span class="card__qty-unit">шт</span>
+      </div>
+
       <button
-        class="card__btn-cart"
-        [class.card__btn-cart--in-cart]="isInCart()"
-        [class.card__btn-cart--animating]="cartAnimating()"
-        [disabled]="stockStatus() === 'out'"
+        #cartBtn
+        type="button"
+        class="card__btn-cart cart-btn"
+        [class.card__btn-cart--in-cart]="isInCart() && !cartAnimating()"
+        [style.--spool-color]="colorSwatchBg()"
+        [disabled]="isOutOfStock()"
         (click)="onCartClick(); $event.stopPropagation()"
       >
-        @if (stockStatus() === 'out') {
+        @if (isOutOfStock()) {
           Немає в наявності
-        } @else if (isInCart()) {
+        } @else if (isInCart() && !cartAnimating()) {
           <svg
             viewBox="0 0 24 24"
-            width="15"
-            height="15"
+            width="18"
+            height="18"
             fill="none"
             stroke="currentColor"
             stroke-width="2.5"
@@ -133,60 +147,49 @@
           </svg>
           В кошику
         } @else {
-          <svg
-            viewBox="0 0 24 24"
-            width="15"
-            height="15"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <path d="M16 10a4 4 0 0 1-8 0" />
-          </svg>
-          До кошика
-        }
-        @if (cartAnimating() && !isInCart()) {
-          <span class="card__sparkle card__sparkle--1">+</span>
-          <span class="card__sparkle card__sparkle--2">+</span>
-          <span class="card__sparkle card__sparkle--3">+</span>
+          <span class="cart-btn__lbl">
+            <span class="cart-btn__cart">
+              <span class="cart-btn__body">
+                <span class="cart-btn__spool"></span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M2 3h3l2.5 11.5h10.5l2.5-8H6" />
+                  <g class="cart-btn__wheel">
+                    <circle cx="9" cy="19.5" r="1.8" />
+                    <path d="M9 18v3" />
+                  </g>
+                  <g class="cart-btn__wheel">
+                    <circle cx="17" cy="19.5" r="1.8" />
+                    <path d="M17 18v3" />
+                  </g>
+                </svg>
+              </span>
+            </span>
+            <span class="cart-btn__txt">До кошика</span>
+          </span>
+          <span class="cart-btn__done">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12l5 5L20 7" />
+            </svg>
+            Додано
+          </span>
         }
       </button>
-      <div class="card__fav-wrap">
-        <button
-          class="card__btn-fav"
-          [class.card__btn-fav--active]="isFavorite()"
-          [class.card__btn-fav--animating]="favAnimating()"
-          (click)="onToggleFavorite(); $event.stopPropagation()"
-          aria-label="Додати в обране"
-        >
-          @if (isFavorite()) {
-            <svg viewBox="0 0 24 24" width="17" height="17">
-              <path
-                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                fill="currentColor"
-              />
-            </svg>
-          } @else {
-            <svg viewBox="0 0 24 24" width="17" height="17">
-              <path
-                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-              />
-            </svg>
-          }
-        </button>
-        @if (favAnimating()) {
-          <span class="card__heart card__heart--1">♥</span>
-          <span class="card__heart card__heart--2">♥</span>
-          <span class="card__heart card__heart--3">♥</span>
-        }
-      </div>
     </div>
   </div>
 </article>

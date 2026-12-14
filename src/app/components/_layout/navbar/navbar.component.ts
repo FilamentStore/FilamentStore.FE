@@ -23,7 +23,6 @@ import { IconBadgeComponent } from '@app/components/icon-badge/icon-badge.compon
 })
 export class NavbarComponent implements OnChanges, OnDestroy {
   isOpen = input<boolean>(false);
-  isHome = input<boolean>(false);
   closeMenu = output<void>();
 
   private store = inject(Store);
@@ -34,6 +33,13 @@ export class NavbarComponent implements OnChanges, OnDestroy {
   readonly cartCount = toSignal(this.store.select(selectCartItemsCount), {
     initialValue: 0,
   });
+
+  readonly navLinks = [
+    { label: 'Головна', path: '/' },
+    { label: 'Каталог', path: '/catalog' },
+    { label: 'Про нас', path: '/about' },
+    { label: 'Доставка', path: '/shipping' },
+  ];
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']) {
@@ -51,5 +57,15 @@ export class NavbarComponent implements OnChanges, OnDestroy {
 
   onClose(): void {
     this.closeMenu.emit();
+  }
+
+  // Закриваємо меню (повертається скрол сторінки), потім їдемо до футера
+  scrollToContacts(): void {
+    this.onClose();
+    setTimeout(() =>
+      document
+        .getElementById('contacts')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    );
   }
 }

@@ -19,6 +19,24 @@
     </div>
 
     <div class="toolbar-right">
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="dirtyCount() === 0 || savingAll()"
+        (click)="saveAll()"
+        matTooltip="Зберегти всі змінені варіації"
+      >
+        @if (savingAll()) {
+          <mat-spinner diameter="18" />
+        } @else {
+          <mat-icon>save</mat-icon>
+        }
+        Зберегти всі
+        @if (dirtyCount() > 0) {
+          ({{ dirtyCount() }})
+        }
+      </button>
       @if (selectedIds.size > 0) {
         <span class="selected-count">Обрано: {{ selectedIds.size }}</span>
         <button
@@ -156,8 +174,13 @@
                 >
               }
             </th>
-            <th class="col-price">Ціна</th>
-            <th class="col-price">Знижка</th>
+            @if (priceTiers().length) {
+              @for (tier of priceTiers(); track tier.field) {
+                <th class="col-price">{{ tier.label }}</th>
+              }
+            } @else {
+              <th class="col-price">Ціна</th>
+            }
             <th class="col-stock">Залишок</th>
             <th
               class="col-box-qty"

@@ -15,7 +15,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SimpleAttributeOption } from '@app/models/config.models';
 import { createAttributeSlug } from '@app/utils/slug.util';
-import { getUsageLabel, isValueUsed } from '../attribute-usage.util';
+import { getUsageLabel, isValueUsed } from '@utils/crm/attribute-usage.util';
+import { SIMPLE_ATTRIBUTE_COLUMNS } from '@constants/crm/configuration.const';
+import { AttributeEditState } from '@models/crm/configuration.models';
 
 @Component({
   selector: 'app-material-attribute-tab',
@@ -46,13 +48,13 @@ export class MaterialAttributeTabComponent {
   }>();
   @Output() removeValue = new EventEmitter<string>();
 
-  readonly columns = ['name', 'slug', 'usage', 'actions'];
+  readonly columns = SIMPLE_ATTRIBUTE_COLUMNS;
   readonly showAddRow = signal(false);
   readonly addForm = new FormGroup({
     name: new FormControl('', [Validators.required]),
     slug: new FormControl('', [Validators.required]),
   });
-  readonly editing = signal<{ oldSlug: string; form: FormGroup } | null>(null);
+  readonly editing = signal<AttributeEditState | null>(null);
   readonly confirmDelete = signal<string | null>(null);
 
   values(): SimpleAttributeOption[] {

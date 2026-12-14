@@ -1,109 +1,108 @@
-<aside class="menu uppercase" id="menu">
-  <div class="container">
-    <div class="menu-top">
-      <a routerLink="/" class="logo-link" (click)="onClose()">
-        <img
-          [src]="
-            isHome()
-              ? 'assets/icons/logo-dark.svg'
-              : 'assets/icons/logo-light.svg'
-          "
-          alt="Logo"
-          class="logo"
-        />
-      </a>
+<div class="menu-backdrop" (click)="onClose()"></div>
 
-      <div class="header-icons">
+<aside class="menu" id="menu" aria-label="Мобільне меню">
+  <div class="menu-top">
+    <a
+      routerLink="/"
+      class="menu-logo"
+      aria-label="JABO — на головну"
+      (click)="onClose()"
+    >
+      <img class="menu-logo__icon" src="assets/icons/jabo-logo.png" alt="" />
+      <span class="menu-logo__text">
+        <span class="menu-logo__name">JA<span>BO</span></span>
+        <span class="menu-logo__sub">3D FILAMENT STORE</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-close"
+      aria-label="Закрити меню"
+      (click)="onClose()"
+    ></button>
+  </div>
+
+  <nav class="menu-nav" aria-label="Навігація">
+    <ul class="menu-nav__list">
+      @for (link of navLinks; track link.path) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            class="menu-nav__link"
+            (click)="onClose()"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      }
+      <li>
         <button
-          (click)="onClose()"
-          class="icon icon-close"
-          aria-label="Close Menu"
-        ></button>
-      </div>
-    </div>
+          type="button"
+          class="menu-nav__link"
+          (click)="scrollToContacts()"
+        >
+          Контакти
+        </button>
+      </li>
+    </ul>
+  </nav>
 
-    <div class="menu-bottom">
-      <a href="tel:0684170468" class="menu-phone">
-        <span class="menu-phone__icon" aria-hidden="true"></span>
-        068 417 04 68
-      </a>
+  <div class="menu-bottom">
+    <a href="tel:+380684170468" class="menu-phone">
+      <span class="menu-phone__icon" aria-hidden="true"></span>
+      <span class="menu-phone__text">
+        <span class="menu-phone__number">068 417 04 68</span>
+        <span class="menu-phone__label">Зателефонувати нам</span>
+      </span>
+    </a>
 
-      <nav class="nav">
-        <ul class="nav-list">
-          <li class="nav-item">
-            <a
-              routerLink="/"
-              routerLinkActive="is-active"
-              [routerLinkActiveOptions]="{ exact: true }"
-              class="nav-link"
-              (click)="onClose()"
-            >
-              Головна
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/catalog"
-              routerLinkActive="is-active"
-              class="nav-link"
-              (click)="onClose()"
-            >
-              Каталог
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/about"
-              routerLinkActive="is-active"
-              class="nav-link"
-              (click)="onClose()"
-            >
-              Про нас
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/shipping"
-              routerLinkActive="is-active"
-              class="nav-link"
-              (click)="onClose()"
-            >
-              Доставка
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    <a routerLink="/cart" class="menu-cart" (click)="onClose()">
+      <span class="menu-cart__icon">
+        <span class="icon-img icon-img--bag" aria-hidden="true"></span>
+        <app-icon-badge [count]="cartCount()" tone="brand" />
+      </span>
+      Кошик
+    </a>
 
-    <div class="menu-icons">
-      <a
-        routerLink="/account"
-        routerLinkActive="is-active"
-        class="icon"
-        (click)="onClose()"
-        aria-label="Go to Account"
-      >
-        <span class="icon-img icon-img--account" aria-hidden="true"></span>
-      </a>
+    <div class="menu-actions">
       <a
         routerLink="/favorites"
         routerLinkActive="is-active"
-        class="icon"
+        class="menu-chip"
         (click)="onClose()"
-        aria-label="Go to Favorites"
       >
-        <span class="icon-img icon-img--favorite" aria-hidden="true"></span>
-        <app-icon-badge [count]="favoritesCount()" />
+        <span class="menu-chip__icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"
+            />
+          </svg>
+          <app-icon-badge [count]="favoritesCount()" tone="brand" />
+        </span>
+        Обране
       </a>
+
       <a
-        routerLink="/cart"
+        routerLink="/account"
         routerLinkActive="is-active"
-        class="icon"
+        class="menu-chip"
         (click)="onClose()"
-        aria-label="Go to Shopping Bag"
       >
-        <span class="icon-img icon-img--bag" aria-hidden="true"></span>
-        <app-icon-badge [count]="cartCount()" />
+        <span class="menu-chip__icon">
+          <span class="icon-img icon-img--account" aria-hidden="true"></span>
+        </span>
+        Кабінет
       </a>
     </div>
   </div>

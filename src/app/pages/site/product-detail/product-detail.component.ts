@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
@@ -20,25 +20,34 @@ import {
 } from '@app/components/breadcrumb/breadcrumb.component';
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { isNotFound } from '@app/utils/api-error.util';
+import {
+  discountPercent,
+  findTier,
+  resolveTierPrices,
+} from '@app/utils/pricing.util';
 import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
-import { selectBrands } from '@store/config/config.selectors';
+import { selectBrands, selectPriceTiers } from '@store/config/config.selectors';
 import { selectFavoriteVariationIds } from '@store/favorites/favorites.selectors';
 import { FavoritesActions } from '@store/favorites/favorites.actions';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 import { ROUTES } from '@app/constants/app.routes.const';
+import { switchBackground } from '@app/utils/color.util';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, SkeletonComponent],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent, SkeletonComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent implements OnInit {
+  readonly swatchBackground = switchBackground;
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private location = inject(Location);
@@ -51,8 +60,11 @@ export class ProductDetailComponent implements OnInit {
   readonly variations = signal<ProductVariation[]>([]);
   readonly activeVariation = signal<ProductVariation | null>(null);
   readonly loading = signal(true);
+  readonly notFound = signal(false);
   readonly cartAnimating = signal(false);
   readonly favAnimating = signal(false);
+  readonly quantity = signal(1);
+  readonly reviewsCount = 5;
   private readonly favoriteVariationIds = toSignal(
     this.store.select(selectFavoriteVariationIds),
     { initialValue: [] as number[] },
@@ -78,6 +90,13 @@ export class ProductDetailComponent implements OnInit {
   );
   private brands = toSignal(this.store.select(selectBrands), {
     initialValue: [] as Brand[],
+  });
+  private priceTiers = this.store.selectSignal(selectPriceTiers);
+
+  private readonly tiers = computed(() => {
+    const tiers = this.priceTiers();
+
+    return tiers.length ? tiers : [FALLBACK_TIER];
   });
 
   readonly brandName = computed(() => {
@@ -124,27 +143,26 @@ export class ProductDetailComponent implements OnInit {
     );
   });
 
-  readonly currentPrice = computed(() => {
+  readonly tierRows = computed(() => {
     const v = this.activeVariation();
 
-    if (!v) return '';
-    const { sale_price, regular_price } = v;
+    if (!v) return [];
 
-    return sale_price && sale_price !== '0' && sale_price !== regular_price
-      ? sale_price
-      : regular_price;
+    const rows = resolveTierPrices(v, this.tiers());
+
+    return rows.map(row => ({
+      ...row,
+      discount: discountPercent(row.price, rows[0].price),
+    }));
   });
 
-  readonly oldPrice = computed(() => {
-    const v = this.activeVariation();
+  readonly activeTier = computed(
+    () => findTier(this.tiers(), this.quantity())?.tier ?? null,
+  );
 
-    if (!v) return null;
-    const { sale_price, regular_price } = v;
-
-    return sale_price && sale_price !== '0' && sale_price !== regular_price
-      ? regular_price
-      : null;
-  });
+  readonly maxQuantity = computed(() =>
+    Math.max(1, this.activeVariation()?.stock_quantity ?? 1),
+  );
 
   readonly stockStatus = computed(() => {
     const qty = this.activeVariation()?.stock_quantity ?? 0;
@@ -182,6 +200,12 @@ export class ProductDetailComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: ({ product, variations }) => {
+          if (product.status !== 'publish') {
+            this.showNotFound();
+
+            return;
+          }
+
           const varList = Array.isArray(variations) ? variations : [];
           const published = varList.filter(v => v.status === 'publish');
           const initial =
@@ -202,7 +226,19 @@ export class ProductDetailComponent implements OnInit {
             ogImage: product.images?.[0]?.src,
           });
         },
+        error: (err: unknown) => {
+          if (isNotFound(err)) this.showNotFound();
+        },
       });
+  }
+
+  private showNotFound(): void {
+    this.notFound.set(true);
+    this.seo.set({
+      title: 'Товар не знайдено',
+      description: 'Товар не знайдено або він більше недоступний',
+      noIndex: true,
+    });
   }
 
   selectOption(attrName: string, option: string): void {
@@ -239,6 +275,7 @@ export class ProductDetailComponent implements OnInit {
 
     if (match) {
       this.activeVariation.set(match);
+      this.setQuantity(this.quantity());
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { variationId: match.id },
@@ -284,15 +321,17 @@ export class ProductDetailComponent implements OnInit {
     return this.colors().find(c => c.slug === slug)?.hex ?? ['#ccc'];
   }
 
-  swatchBg(hex: string[]): string {
-    if (!hex?.length) return '#ccc';
-    if (hex.length === 1) return hex[0];
-    const step = 100 / hex.length;
-    const stops = hex
-      .flatMap((h, i) => [`${h} ${i * step}%`, `${h} ${(i + 1) * step}%`])
-      .join(', ');
+  setQuantity(quantity: number): void {
+    this.quantity.set(Math.min(this.maxQuantity(), Math.max(1, quantity)));
+  }
 
-    return `linear-gradient(135deg, ${stops})`;
+  onQuantityChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const quantity = parseInt(input.value, 10);
+
+    if (!isNaN(quantity)) this.setQuantity(quantity);
+
+    input.value = String(this.quantity());
   }
 
   toggleFavorite(): void {
@@ -326,6 +365,7 @@ export class ProductDetailComponent implements OnInit {
         CartActions.add({
           productId: product.id,
           variationId: variation.id,
+          quantity: this.quantity(),
         }),
       );
       setTimeout(() => this.cartAnimating.set(false), 650);

@@ -63,6 +63,12 @@ export class VariationsService {
     );
   }
 
+  getCrmVariations(productId: number): Observable<ProductVariation[]> {
+    return this.http.get<ProductVariation[]>(
+      `${this.baseUrl}/crm/products/${productId}/variations`,
+    );
+  }
+
   createVariation(
     productId: number,
     variation: Partial<ProductVariation>,

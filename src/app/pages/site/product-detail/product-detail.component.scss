@@ -1,315 +1,483 @@
 @use 'index' as *;
 
+$detail-star: #f5b000;
+$detail-icons: '../../../../assets/icons';
+$detail-shadow: 0 4px 20px rgba(16, 24, 16, 0.06);
+$detail-control-h: 48px;
+
+@mixin mask-icon($name, $size) {
+  display: block;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  background-color: currentColor;
+  mask: url('#{$detail-icons}/#{$name}.svg') center / contain no-repeat;
+}
+
 .detail {
-  @include content-padding-in-line;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: 8px 48px;
+  background: linear-gradient(to bottom, $color-bg 0%, $brand-bg 100%);
 
-  padding-block: 16px 48px;
+  @include on-desktop {
+    padding-block-end: 72px;
+  }
 
-  // ── Back button ────────────────────────────────────────────────────────────
+  &__rings {
+    display: none;
+    position: absolute;
+    inset: auto 0 160px;
+    z-index: -1;
+    height: 260px;
+    opacity: 0.7;
+    pointer-events: none;
+
+    @include on-desktop {
+      display: block;
+    }
+  }
+
+  &__ring {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(
+      $brand-lime,
+      rgba($brand-lime, 0.08) 45%,
+      $brand-green-bright 60%,
+      rgba($brand-lime, 0.08) 95%,
+      $brand-lime
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 5px),
+      #000 calc(100% - 4px)
+    );
+    animation:
+      ring-spin 14s linear infinite,
+      ring-drift 9s ease-in-out infinite alternate;
+
+    &--left {
+      --ring-x: 24px;
+      --ring-y: -50px;
+      top: -200px;
+      left: -110px;
+      width: 220px;
+    }
+
+    &--left-small {
+      --ring-x: -16px;
+      --ring-y: 60px;
+      top: -230px;
+      left: 50px;
+      width: 84px;
+      animation-direction: reverse, alternate;
+      animation-duration: 9s, 7s;
+    }
+
+    &--right {
+      --ring-x: -24px;
+      --ring-y: 50px;
+      top: -20px;
+      right: -110px;
+      width: 220px;
+      animation-direction: reverse, alternate;
+    }
+
+    &--right-small {
+      --ring-x: 16px;
+      --ring-y: -60px;
+      top: 170px;
+      right: 50px;
+      width: 84px;
+      animation-duration: 9s, 7s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__inner {
+    box-sizing: border-box;
+    max-width: 1760px;
+    margin-inline: auto;
+    padding-inline: 16px;
+
+    @include on-tablet {
+      padding-inline: 24px;
+    }
+
+    @include on-desktop {
+      padding-inline: $page-inline-desktop;
+    }
+  }
 
   &__top {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     margin-bottom: 12px;
+
+    @include on-tablet {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+  }
+
+  &__breadcrumb {
+    min-width: 0;
+    max-width: 100%;
   }
 
   &__back {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 6px;
-    margin: 0;
     padding: 0;
     background: none;
     border: none;
-    cursor: pointer;
     font-size: 14px;
-    font-weight: 500;
-    color: $color-text-secondary;
-    transition: color 0.15s;
+    font-weight: 600;
+    color: $brand-text-secondary;
+    cursor: pointer;
+    transition: color 0.2s ease;
 
     &:hover {
-      color: $color-accent;
+      color: $brand-green-bright;
     }
   }
 
   &__back-icon {
-    display: block;
-    width: 14px;
-    height: 14px;
-    background-color: currentColor;
-    mask-image: url('../../../../assets/icons/icon-arrow-up.svg');
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
+    @include mask-icon('icon-arrow-up', 14px);
+
     transform: rotate(270deg);
-    flex-shrink: 0;
   }
 
-  // ── Loading ────────────────────────────────────────────────────────────────
-
-  &__loading {
-    padding: 24px 0 40px;
-  }
-
-  // ── Layout ─────────────────────────────────────────────────────────────────
-
-  &__layout {
+  &__empty {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 20px;
-    margin-bottom: 32px;
+    padding: 56px 16px;
+    border: 1px solid $brand-border;
+    border-radius: 24px;
+    background-color: $brand-surface;
+    box-shadow: $detail-shadow;
+    text-align: center;
 
     @include on-tablet {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 28px;
-    }
-
-    @include on-desktop {
-      gap: 40px;
+      padding-block: 80px;
     }
   }
 
-  // ── Image column ───────────────────────────────────────────────────────────
+  &__empty-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: $brand-text;
+  }
 
-  &__image-col {
-    flex-shrink: 0;
-    width: 100%;
+  &__empty-cta {
+    @include brand-lime-surface;
 
-    @include on-tablet {
-      width: 40%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $detail-control-h;
+    padding-inline: 28px;
+    box-sizing: border-box;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+
+    @include on-desktop {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 40px;
     }
   }
 
   &__image-wrap {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 16px;
+    max-height: 520px;
+    width: 100%;
+    border: 1px solid $brand-border;
+    border-radius: 24px;
+    background-color: $brand-surface;
+    box-shadow: $detail-shadow;
     overflow: hidden;
-    background-color: #ffffff;
-    border: 1.5px solid $color-element;
+    box-sizing: border-box;
+
+    @include on-desktop {
+      align-self: start;
+      aspect-ratio: auto;
+      height: 528px;
+      max-height: none;
+    }
   }
 
   &__image {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    padding: 16px;
+    padding: 20px;
     box-sizing: border-box;
+    object-fit: contain;
   }
 
   &__image-placeholder {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    width: 100%;
-    height: 100%;
-    color: $color-element;
-    font-size: 13px;
+    font-size: 14px;
+    color: $brand-text-secondary;
+
+    img {
+      width: 64px;
+      height: 64px;
+      opacity: 0.5;
+    }
   }
 
   &__stock-badge {
     position: absolute;
-    top: 12px;
-    left: 12px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
+    top: 16px;
+    left: 16px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
     font-weight: 700;
-    background-color: color-mix(in srgb, $color-success 15%, transparent);
-    color: $color-success;
+    background-color: $brand-lime-soft;
+    color: $brand-green;
 
     &--out {
-      background-color: color-mix(in srgb, $color-error 15%, transparent);
+      background-color: color-mix(in srgb, $color-error 12%, #ffffff);
       color: $color-error;
     }
   }
 
-  &__sale-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    background-color: color-mix(in srgb, $color-success 15%, transparent);
-    color: $color-success;
-  }
-
-  // ── Info column ────────────────────────────────────────────────────────────
-
-  &__info-col {
-    flex: 1;
+  &__info {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
   }
 
-  &__title-row {
+  &__heading {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 12px;
 
     @include on-desktop {
       flex-direction: row;
-      justify-content: space-between;
-      gap: 24px;
+      align-items: center;
+      gap: 20px;
+      min-height: 65px;
     }
   }
 
   &__brand {
-    margin: 0 0 4px;
-    font-size: 14px;
-    font-weight: 700;
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: $color-accent;
+    background-color: $brand-lime;
+    color: $brand-text;
   }
 
   &__name {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: $color-text-main;
+    min-width: 0;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    color: $brand-text;
 
     @include on-tablet {
-      font-size: 20px;
+      font-size: 24px;
+    }
+
+    @include on-desktop {
+      font-size: clamp(20px, 1.5vw, 26px);
+    }
+
+    .detail__brand + & {
+      @include on-desktop {
+        padding-inline-start: 20px;
+        border-inline-start: 1px solid $brand-border;
+      }
     }
   }
 
-  &__title-meta {
+  &__meta {
     display: flex;
     align-items: center;
-    gap: 18px;
-
-    @include on-desktop {
-      flex-shrink: 0;
-      justify-content: flex-end;
-      padding-top: 4px;
-    }
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $brand-border;
+    font-size: 15px;
+    font-weight: 500;
+    color: $brand-text-secondary;
   }
 
   &__rating {
     display: inline-flex;
-    align-items: center;
     gap: 5px;
-    margin-bottom: 10px;
+    color: $detail-star;
   }
 
   &__rating-star {
-    display: block;
-    width: 16px;
-    height: 16px;
-    object-fit: contain;
-
-    &--muted {
-      filter: brightness(0.88) contrast(1.12);
-    }
+    @include mask-icon('icon-star-active', 20px);
   }
 
   &__id {
-    flex-shrink: 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: $color-text-secondary;
+    margin-inline-start: auto;
   }
 
-  &__divider {
-    border: none;
-    border-top: 1.5px solid $color-element;
-    margin: 10px 0;
+  &__attrs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-block: 14px 20px;
   }
 
-  // ── Attributes ─────────────────────────────────────────────────────────────
+  &__attr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
 
-  &__attr-group {
-    margin-bottom: 10px;
+    @include on-tablet {
+      grid-template-columns: 140px minmax(0, 1fr);
+      align-items: center;
+      gap: 28px;
+    }
   }
 
   &__attr-label {
-    margin: 0 0 8px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: $color-text-secondary;
+    font-size: 16px;
+    font-weight: 500;
+    color: $brand-text;
   }
 
   &__attr-options {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
-    overflow: visible;
-    padding: 4px 2px 6px;
+    min-height: 36px;
 
     &--colors {
-      gap: 16px;
+      gap: 12px 15px;
+      padding-inline-start: 2px;
+    }
+  }
+
+  &__pill {
+    min-width: 82px;
+    height: 36px;
+    padding: 0 18px;
+    border: 1px solid $brand-border;
+    border-radius: 100px;
+    background-color: $brand-surface;
+    font-size: 16px;
+    font-weight: 700;
+    color: $brand-text;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease;
+
+    &:hover:not(.detail__pill--active) {
+      border-color: $brand-lime;
+      box-shadow: 0 6px 16px rgba($brand-green-bright, 0.22);
+    }
+
+    &--active {
+      border-color: transparent;
+      background-color: color-mix(in srgb, $brand-lime 25%, #ffffff);
+      color: $brand-green-dark;
     }
   }
 
   &__swatch {
     position: relative;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    box-shadow:
-      inset 0 1px 4px rgba(0, 0, 0, 0.2),
-      0 0 0 2.5px $color-card,
-      0 0 0 4px $color-element;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba($brand-text, 0.2);
+    cursor: pointer;
     transition:
-      transform 0.18s,
-      box-shadow 0.18s;
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
 
-    // CSS tooltip
+    &::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      width: 12px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(#ffffff, 0.33);
+      filter: blur(2px);
+      transform: rotate(-35deg);
+      pointer-events: none;
+    }
+
     &::after {
       content: attr(data-label);
       position: absolute;
       bottom: calc(100% + 8px);
       left: 50%;
-      transform: translateX(-50%);
-      background: $color-text-main;
-      color: $color-card;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
+      z-index: 20;
       padding: 4px 8px;
       border-radius: 6px;
-      pointer-events: none;
+      background: $brand-text;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      color: #ffffff;
       opacity: 0;
-      transition: opacity 0.15s;
-      z-index: 20;
-    }
-
-    // hairline separator for dual-color swatches
-    &--multi::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: linear-gradient(
-        135deg,
-        transparent calc(50% - 0.8px),
-        rgba(255, 255, 255, 0.55) calc(50% - 0.8px),
-        rgba(255, 255, 255, 0.55) calc(50% + 0.8px),
-        transparent calc(50% + 0.8px)
-      );
       pointer-events: none;
+      transform: translateX(-50%);
+      transition: opacity 0.15s ease;
     }
 
     &:hover {
-      transform: scale(1.12);
-      box-shadow:
-        inset 0 1px 4px rgba(0, 0, 0, 0.2),
-        0 0 0 2.5px $color-card,
-        0 0 0 4.5px $color-text-secondary;
+      transform: scale(1.08);
 
       &::after {
         opacity: 1;
@@ -317,150 +485,245 @@
     }
 
     &--active {
-      transform: scale(1.14);
       box-shadow:
-        inset 0 1px 4px rgba(0, 0, 0, 0.2),
-        0 0 0 2.5px $color-card,
-        0 0 0 5px $color-text-main;
+        0 0 0 3px $brand-surface,
+        0 0 0 4.5px $brand-text;
     }
   }
 
-  &__pill {
-    padding: 7px 16px;
-    border-radius: 10px;
-    border: 1.5px solid $color-element;
-    background: $color-card;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-main;
-    cursor: pointer;
-    transition:
-      background-color 0.15s,
-      border-color 0.15s,
-      color 0.15s;
+  &__tiers {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid $brand-border;
+    border-radius: 20px;
+    background-color: $brand-surface;
+    box-shadow: $detail-shadow;
+    overflow: hidden;
 
-    &:not(&--active):hover {
-      border-color: $color-accent;
-      color: $color-accent;
+    @include on-tablet {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 52px;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 12px 16px;
+    color: $brand-text;
+    transition: background-color 0.2s ease;
+
+    & + & {
+      border-top: 1px solid $brand-border;
+    }
+
+    @include on-tablet {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      padding: 14px 16px;
+
+      & + & {
+        border-top: none;
+        border-inline-start: 1px solid $brand-border;
+      }
+    }
+
+    @include on-desktop {
+      column-gap: 6px;
+      padding-inline: clamp(12px, 1.2vw, 20px);
     }
 
     &--active {
-      background-color: $color-accent;
-      border-color: $color-accent;
-      color: $color-text-buttons;
+      background: linear-gradient(
+        to right,
+        rgba($brand-lime, 0.32),
+        $brand-lime-soft
+      );
     }
   }
 
-  // ── Prices ─────────────────────────────────────────────────────────────────
-
-  &__prices {
+  &__tier-label {
     display: flex;
-    align-items: baseline;
-    gap: 12px;
-  }
-
-  &__price {
-    font-size: 24px;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
     font-weight: 700;
-    color: $color-text-main;
+    white-space: nowrap;
 
     @include on-tablet {
-      font-size: 28px;
+      grid-column: 1 / -1;
     }
   }
 
-  &__price-old {
-    font-size: 18px;
-    color: $color-text-secondary;
-    text-decoration: line-through;
-  }
+  &__tier-icon {
+    @include mask-icon('icon-tier-box', 24px);
 
-  // ── Stock indicator ────────────────────────────────────────────────────────
-
-  &__stock-info {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 10px;
-  }
-
-  &__stock-dot {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: $color-success;
-
-    &--low {
-      background-color: #f0a500;
+    &--boxes {
+      mask-image: url('#{$detail-icons}/icon-tier-boxes.svg');
     }
 
-    &--out {
-      background-color: $color-error;
+    &--pallet {
+      mask-image: url('#{$detail-icons}/icon-tier-pallet.svg');
     }
   }
 
-  &__stock-label {
+  &__tier-price {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    @include on-desktop {
+      font-size: clamp(17px, 1.35vw, 24px);
+    }
+  }
+
+  &__tier-discount {
+    justify-self: start;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background-color: $brand-green-soft;
     font-size: 13px;
-    font-weight: 600;
-    color: $color-success;
-
-    &--low {
-      color: #f0a500;
-    }
-
-    &--out {
-      color: $color-error;
-    }
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: $brand-green;
   }
-
-  &__box-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin: 0 0 10px;
-    font-size: 13px;
-    color: $color-text-secondary;
-
-    svg {
-      flex-shrink: 0;
-      opacity: 0.7;
-    }
-  }
-
-  // ── Actions ────────────────────────────────────────────────────────────────
 
   &__actions {
     display: flex;
-    gap: 10px;
-    margin-bottom: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
   }
 
-  // ── Cart button ────────────────────────────────────────────────────────────
+  &__qty {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
 
-  &__btn-cart {
-    position: relative;
+    @include on-tablet {
+      width: auto;
+    }
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
     flex: 1;
-    height: 48px;
-    padding-inline: 20px;
+    height: $detail-control-h;
+    padding-inline: 8px;
+    box-sizing: border-box;
+    border: 1px solid $brand-border;
     border-radius: 100px;
-    border: none;
-    background-color: $color-accent;
-    color: $color-text-buttons;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    overflow: visible;
+    background-color: $brand-surface;
 
-    &:disabled {
-      background-color: $color-element;
-      color: $color-text-secondary;
-      cursor: not-allowed;
+    @include on-tablet {
+      flex: none;
+      width: 148px;
+    }
+  }
+
+  &__stepper-btn {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+    color: $brand-text;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      color: $brand-green;
     }
 
-    &:not(:disabled):hover {
-      background-color: color-mix(in srgb, $color-accent 82%, black);
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__stepper-value {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    font-size: 19px;
+    font-weight: 800;
+    text-align: center;
+    color: $brand-text;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    &:focus-visible {
+      border-radius: 8px;
+      box-shadow: 0 0 0 2px $brand-lime;
+    }
+  }
+
+  &__qty-unit {
+    font-size: 16px;
+    font-weight: 600;
+    color: $brand-text;
+  }
+
+  &__btn-cart {
+    @include brand-lime-surface;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 10px;
+    height: $detail-control-h;
+    padding-inline: 20px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+
+    @include on-tablet {
+      flex: 0 1 260px;
+    }
+
+    &--in-cart {
+      border: 1.5px solid $brand-lime-dark;
+      background-color: transparent;
+
+      &:hover {
+        background-color: $brand-lime-soft;
+      }
+    }
+
+    &:disabled {
+      border: none;
+      background-color: $brand-border;
+      color: $brand-text-secondary;
+      cursor: not-allowed;
     }
 
     &--animating {
@@ -468,90 +731,43 @@
     }
   }
 
-  &__btn-cart-label {
-    pointer-events: none;
+  &__btn-cart-icon {
+    @include mask-icon('icon-shopping-bag', 20px);
   }
 
   &__cart-fly-icon {
+    @include mask-icon('icon-cart', 22px);
+
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    color: $color-text-buttons;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    animation: cart-icon-fly 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     z-index: 10;
+    color: $brand-green;
+    pointer-events: none;
+    animation: cart-icon-fly 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   }
-
-  @keyframes cart-btn-bounce {
-    0% {
-      transform: scale(1);
-    }
-    20% {
-      transform: scale(0.92);
-    }
-    55% {
-      transform: scale(1.06);
-    }
-    80% {
-      transform: scale(0.98);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes cart-icon-fly {
-    0% {
-      transform: translate(-50%, -50%) scale(1.1);
-      opacity: 1;
-    }
-    70% {
-      transform: translate(40px, -55px) scale(1);
-      opacity: 1;
-    }
-    100% {
-      transform: translate(70px, -85px) scale(0.3);
-      opacity: 0;
-    }
-  }
-
-  // ── Favorite button ────────────────────────────────────────────────────────
 
   &__fav-wrap {
     position: relative;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
   }
 
   &__btn-fav {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1.5px solid $color-element;
-    background: transparent;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $brand-text;
     cursor: pointer;
-    color: $color-text-secondary;
-    transition:
-      border-color 0.2s,
-      color 0.2s,
-      background-color 0.2s;
+    transition: color 0.2s ease;
 
-    &:hover {
-      border-color: $color-accent;
-      color: $color-accent;
-    }
-
+    &:hover,
     &--active {
-      border-color: $color-accent;
-      color: $color-accent;
-      background-color: color-mix(in srgb, $color-accent 10%, transparent);
+      color: $color-error;
     }
 
     &--animating {
@@ -563,84 +779,138 @@
     position: absolute;
     top: 50%;
     left: 50%;
+    z-index: 10;
     font-size: 11px;
-    color: $color-accent;
+    line-height: 1;
+    color: $color-error;
     pointer-events: none;
     animation: heart-fly 0.85s ease-out forwards;
-    line-height: 1;
-    z-index: 10;
 
     &--1 {
       --tx: -24px;
       --ty: -38px;
-      animation-delay: 0s;
       font-size: 14px;
     }
+
     &--2 {
       --tx: 20px;
       --ty: -42px;
-      animation-delay: 0.06s;
       font-size: 10px;
+      animation-delay: 0.06s;
     }
+
     &--3 {
       --tx: -32px;
       --ty: -16px;
-      animation-delay: 0.12s;
       font-size: 9px;
+      animation-delay: 0.12s;
     }
+
     &--4 {
       --tx: 30px;
       --ty: -20px;
-      animation-delay: 0.08s;
       font-size: 13px;
+      animation-delay: 0.08s;
     }
+
     &--5 {
       --tx: 2px;
       --ty: -46px;
-      animation-delay: 0.03s;
       font-size: 8px;
+      animation-delay: 0.03s;
     }
   }
 
-  @keyframes fav-pop {
-    0% {
-      transform: scale(1);
-    }
-    35% {
-      transform: scale(0.78);
-    }
-    70% {
-      transform: scale(1.18);
-    }
-    100% {
-      transform: scale(1);
+  &__box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: $brand-text;
+  }
+
+  &__box-icon {
+    @include mask-icon('icon-box', 24px);
+  }
+
+  &__text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: $brand-text;
+  }
+
+  &__section-title {
+    margin: 0 0 14px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: $brand-text;
+  }
+
+  &__description {
+    margin-top: 28px;
+    padding: 20px 16px;
+    border-radius: 20px;
+    background-color: rgba($brand-lime-soft, 0.6);
+
+    @include on-tablet {
+      padding: 24px 28px;
     }
   }
 
-  @keyframes heart-fly {
-    0% {
-      transform: translate(-50%, -50%) scale(0.2);
-      opacity: 1;
-    }
-    25% {
-      opacity: 1;
-    }
-    100% {
-      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
-        scale(1.1);
-      opacity: 0;
+  &__summary {
+    display: grid;
+    gap: 24px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid $brand-border;
+
+    @include on-wide {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 40px;
     }
   }
 
-  // ── Quick specs ────────────────────────────────────────────────────────────
+  &__column {
+    min-width: 0;
+
+    & + & {
+      padding-top: 24px;
+      border-top: 1px solid $brand-border;
+
+      @include on-wide {
+        padding-top: 0;
+        padding-inline-start: 40px;
+        border-top: none;
+        border-inline-start: 1px solid $brand-border;
+      }
+    }
+  }
 
   &__specs {
-    width: 100%;
-    border-collapse: collapse;
+    margin: 0;
   }
 
   &__specs-row {
-    border-bottom: 1px solid $color-element;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 10px;
+    border-bottom: 1px solid $brand-border;
+    font-size: 16px;
+    color: $brand-text;
+
+    &:first-child {
+      padding-top: 0;
+    }
 
     &:last-child {
       border-bottom: none;
@@ -648,59 +918,85 @@
   }
 
   &__specs-key {
-    padding: 8px 0;
-    font-size: 13px;
-    color: $color-text-secondary;
-    width: 50%;
+    font-weight: 500;
+    color: $brand-text-secondary;
   }
 
   &__specs-val {
-    padding: 8px 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-text-main;
-    text-align: right;
-  }
-
-  // ── Short description ──────────────────────────────────────────────────────
-
-  &__short-desc {
-    margin-top: 16px;
-    font-size: 14px;
-    line-height: 1.65;
-    color: $color-text-secondary;
-    white-space: pre-wrap;
-
-    p {
-      margin: 0 0 8px;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
-  }
-
-  // ── Description ────────────────────────────────────────────────────────────
-
-  &__description {
-    border-top: 1.5px solid $color-element;
-    padding-top: 32px;
-  }
-
-  &__description-title {
-    margin: 0 0 20px;
-    font-size: 20px;
+    margin: 0;
     font-weight: 700;
+    text-align: end;
   }
+}
 
-  &__description-body {
-    font-size: 15px;
-    line-height: 1.7;
-    color: $color-text-secondary;
-    white-space: pre-wrap;
+@keyframes ring-spin {
+  to {
+    rotate: 360deg;
+  }
+}
 
-    p {
-      margin: 0 0 12px;
-    }
+@keyframes ring-drift {
+  to {
+    translate: var(--ring-x) var(--ring-y);
+  }
+}
+
+@keyframes cart-btn-bounce {
+  0% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cart-icon-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(40px, -55px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(70px, -85px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes fav-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.78);
+  }
+  70% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heart-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+      scale(1.1);
+    opacity: 0;
   }
 }

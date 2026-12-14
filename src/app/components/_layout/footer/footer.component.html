@@ -1,30 +1,186 @@
 <footer class="footer">
-  <div class="footer-container">
-    <div class="footer-logo">
+  <!-- Зелені «пагорби» на фоні сторінки за карткою -->
+  <svg
+    class="footer-hills"
+    viewBox="0 0 1440 400"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      class="footer-hills__back"
+      d="M0 170 C 160 90, 300 40, 470 30 C 640 20, 700 120, 820 150 C 900 170, 960 150, 1000 140 L 1000 400 L 0 400 Z"
+    />
+    <path
+      class="footer-hills__back footer-hills__back--right"
+      d="M1180 170 C 1260 110, 1330 70, 1440 60 L 1440 400 L 1180 400 Z"
+    />
+  </svg>
+
+  <div class="footer-wrap">
+    <!-- Неонова лінія за жабкою: кінці ховаються за жабкою та карткою -->
+    <svg
+      class="footer-neon"
+      viewBox="0 0 576 162"
+      fill="none"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M12 170 C 30 110, 90 78, 150 84 C 185 88, 205 105, 215 125" />
+      <path d="M365 125 C 375 105, 400 86, 440 84 C 500 80, 556 115, 566 170" />
+    </svg>
+
+    <img
+      class="footer-frog"
+      src="assets/images/jabo-footer.png"
+      alt=""
+      loading="lazy"
+    />
+
+    <div class="footer-card">
       <img
-        class="footer-logo-icon"
-        src="assets/icons/logo-light.svg"
-        alt="Logo"
+        class="footer-spool"
+        src="assets/images/footer-bottom.png"
+        alt=""
+        loading="lazy"
       />
-      <a href="tel:0684170468" class="footer-phone">
-        <span class="footer-phone__icon" aria-hidden="true"></span>
-        <span class="footer-phone__text">
-          <span class="footer-phone__label">для зв'язку</span>
-          <span class="footer-phone__number">068 417 04 68</span>
+
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a
+            routerLink="/"
+            class="footer-brand__logo-link"
+            aria-label="Filament Store — на головну"
+          >
+            <img
+              class="footer-brand__logo-icon"
+              src="assets/icons/jabo-logo.png"
+              alt=""
+            />
+            <span class="footer-brand__logo-text">
+              <span class="footer-brand__logo-name"
+                >Filament <span>Store</span></span
+              >
+            </span>
+          </a>
+
+          <p class="footer-brand__text">
+            Якісний філамент для 3D-друку ваших ідей. Широкий вибір матеріалів,
+            кольорів та діаметрів.
+          </p>
+
+          <ul class="footer-social">
+            <li>
+              <a
+                class="footer-social__link"
+                [href]="socials.instagram"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle
+                    cx="17.3"
+                    cy="6.7"
+                    r="1.1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a
+                class="footer-social__link"
+                [href]="socials.tiktok"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 3.36-2.48V9.68a5.73 5.73 0 0 0-.77-.05 5.68 5.68 0 0 0-5.68 5.68A5.68 5.68 0 0 0 9.86 21a5.68 5.68 0 0 0 5.68-5.68V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48z"
+                  />
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <nav class="footer-col footer-nav" aria-label="Навігація у футері">
+          <h3 class="footer-col__title">Навігація</h3>
+          <ul class="footer-nav__list">
+            @for (link of navLinks; track link.path) {
+              <li>
+                <a
+                  [routerLink]="link.path"
+                  routerLinkActive="is-active"
+                  [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+                  class="footer-nav__link"
+                >
+                  {{ link.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <div id="contacts" class="footer-col footer-contacts">
+          <h3 class="footer-col__title">Контакти</h3>
+          <ul class="footer-contacts__list">
+            <li class="footer-contacts__item">
+              <span
+                class="footer-contacts__icon footer-contacts__icon--phone"
+                aria-hidden="true"
+              ></span>
+              <a href="tel:+380684170468" class="footer-contacts__value">
+                068 417 04 68
+              </a>
+            </li>
+            <li class="footer-contacts__item">
+              <svg
+                class="footer-contacts__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"
+                />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              <span class="footer-contacts__value">Україна</span>
+            </li>
+          </ul>
+
+          <a href="tel:+380684170468" class="footer-contacts__cta">
+            <span
+              class="footer-contacts__icon footer-contacts__icon--phone"
+              aria-hidden="true"
+            ></span>
+            Зателефонувати
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="footer-bottom__copy">
+          © {{ currentYear }} JABO 3D Filament. Усі права захищені.
         </span>
-      </a>
-    </div>
-
-    <nav class="footer-nav-container">
-      <a routerLink="/" class="footer-nav-container-link">Головна</a>
-      <a routerLink="/catalog" class="footer-nav-container-link">Каталог</a>
-      <a routerLink="/about" class="footer-nav-container-link">Про нас</a>
-    </nav>
-
-    <div class="footer-back-container">
-      <span class="footer-back-container-text smallText">Back top</span>
-      <div class="footer-back-container-button">
-        <app-arrow-button direction="Up" (click)="scrollToTop()" />
+        <span class="footer-bottom__slogan">Make it real</span>
       </div>
     </div>
   </div>
