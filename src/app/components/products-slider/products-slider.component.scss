@@ -12,6 +12,14 @@
     padding-block: 52px 64px;
   }
 
+  :host(.products-slider--page-aligned) & {
+    @include on-desktop {
+      max-width: none;
+      margin-inline: 0;
+      padding-inline: $page-inline-desktop;
+    }
+  }
+
   &__head {
     display: flex;
     align-items: center;

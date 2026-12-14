@@ -15,5 +15,6 @@ export class App {
 
     store.dispatch(AttributesActions.loadAttributes());
     store.dispatch(ConfigActions.load());
+    store.dispatch(ConfigActions.loadPricing());
   }
 }

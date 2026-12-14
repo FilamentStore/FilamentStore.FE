@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -14,15 +16,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Product, ProductVariation } from '@app/models/product.models';
 import { SimpleAttributeOption } from '@app/models/config.models';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
+import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { findTier, resolveTierPrices } from '@app/utils/pricing.util';
+import { playCartAnimation } from '@app/utils/cart-button-animation.util';
 import {
   selectAttributeColors,
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
-import { selectBrands } from '@store/config/config.selectors';
+import { selectBrands, selectPriceTiers } from '@store/config/config.selectors';
 
 export interface ProductCardEvent {
   product: Product;
   variation: ProductVariation;
+  quantity: number;
 }
 
 @Component({
@@ -44,18 +50,16 @@ export class ProductCardComponent {
   toggleFavorite = output<ProductCardEvent>();
   readonly cartAnimating = signal(false);
   readonly favAnimating = signal(false);
+  readonly quantity = signal(1);
 
+  private cartBtn = viewChild<ElementRef<HTMLButtonElement>>('cartBtn');
   private store = inject(Store);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
-  private cartTimer?: ReturnType<typeof setTimeout>;
   private favTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      clearTimeout(this.cartTimer);
-      clearTimeout(this.favTimer);
-    });
+    this.destroyRef.onDestroy(() => clearTimeout(this.favTimer));
   }
 
   private colors = toSignal(this.store.select(selectAttributeColors), {
@@ -67,6 +71,13 @@ export class ProductCardComponent {
   );
   private brands = toSignal(this.store.select(selectBrands), {
     initialValue: [],
+  });
+  private priceTiers = this.store.selectSignal(selectPriceTiers);
+
+  private readonly tiers = computed(() => {
+    const tiers = this.priceTiers();
+
+    return tiers.length ? tiers : [FALLBACK_TIER];
   });
 
   readonly brandName = computed(() => {
@@ -84,20 +95,12 @@ export class ProductCardComponent {
     return v.image ?? p.images?.[0] ?? null;
   });
 
-  private readonly isOnSale = computed(() => {
-    const { sale_price, regular_price } = this.variation();
+  readonly tierRows = computed(() =>
+    resolveTierPrices(this.variation(), this.tiers()),
+  );
 
-    return !!(sale_price && sale_price !== '0' && sale_price !== regular_price);
-  });
-
-  readonly currentPrice = computed(() => {
-    const { sale_price, regular_price } = this.variation();
-
-    return this.isOnSale() ? sale_price! : regular_price;
-  });
-
-  readonly oldPrice = computed(() =>
-    this.isOnSale() ? this.variation().regular_price : null,
+  readonly activeTier = computed(
+    () => findTier(this.tiers(), this.quantity())?.tier ?? null,
   );
 
   readonly displayName = computed(() => {
@@ -113,13 +116,12 @@ export class ProductCardComponent {
     return parts.length ? `${name} ${parts.join(' ')}` : name;
   });
 
-  readonly stockStatus = computed(() => {
+  readonly isOutOfStock = computed(() => this.variation().stock_quantity === 0);
+
+  readonly maxQuantity = computed(() => {
     const qty = this.variation().stock_quantity;
 
-    if (qty === 0) return 'out';
-    if (qty <= 5) return 'low';
-
-    return 'in';
+    return qty > 0 ? qty : Infinity;
   });
 
   readonly colorAttr = computed(() => {
@@ -141,38 +143,7 @@ export class ProductCardComponent {
       .flatMap((h, i) => [`${h} ${i * step}%`, `${h} ${(i + 1) * step}%`])
       .join(', ');
 
-    return `linear-gradient(135deg, ${stops})`;
-  });
-
-  readonly diameterAttr = computed(() => {
-    const attr = this.variation().attributes.find(a => a.name === 'Діаметр');
-
-    if (!attr) return null;
-
-    return (
-      this.simpleAttributes()['diameter']?.find(o => o.slug === attr.option)
-        ?.name ?? attr.option
-    );
-  });
-
-  readonly weightAttr = computed(() => {
-    const attr = this.variation().attributes.find(a => a.name === 'Вага');
-
-    if (!attr) return null;
-
-    return (
-      this.simpleAttributes()['weight']?.find(o => o.slug === attr.option)
-        ?.name ?? attr.option
-    );
-  });
-
-  readonly discountPercent = computed(() => {
-    const current = parseFloat(this.currentPrice());
-    const old = parseFloat(this.oldPrice() ?? '0');
-
-    if (!old || old <= current) return null;
-
-    return Math.round((1 - current / old) * 100);
+    return `linear-gradient(90deg, ${stops})`;
   });
 
   private resolveOptionName(attrName: string, slug: string): string {
@@ -196,27 +167,33 @@ export class ProductCardComponent {
     });
   }
 
-  onCartClick(): void {
-    if (this.isInCart()) {
-      void this.router.navigate(['/cart']);
-    } else {
-      this.cartAnimating.set(true);
-      clearTimeout(this.cartTimer);
-      this.cartTimer = setTimeout(() => this.cartAnimating.set(false), 650);
-      this.addToCart.emit({
-        product: this.product(),
-        variation: this.variation(),
-      });
-    }
+  changeQuantity(delta: number): void {
+    this.quantity.update(q =>
+      Math.min(this.maxQuantity(), Math.max(1, q + delta)),
+    );
   }
 
-  onAddToCart(): void {
+  onCartClick(): void {
+    if (this.cartAnimating()) return;
+
+    if (this.isInCart()) {
+      void this.router.navigate(['/cart']);
+
+      return;
+    }
+
+    const btn = this.cartBtn()?.nativeElement;
+
+    if (!btn) return;
+
     this.cartAnimating.set(true);
-    clearTimeout(this.cartTimer);
-    this.cartTimer = setTimeout(() => this.cartAnimating.set(false), 650);
+    void playCartAnimation(btn, this.colorSwatchBg() ?? undefined).then(() =>
+      this.cartAnimating.set(false),
+    );
     this.addToCart.emit({
       product: this.product(),
       variation: this.variation(),
+      quantity: this.quantity(),
     });
   }
 
@@ -227,6 +204,7 @@ export class ProductCardComponent {
     this.toggleFavorite.emit({
       product: this.product(),
       variation: this.variation(),
+      quantity: this.quantity(),
     });
   }
 }

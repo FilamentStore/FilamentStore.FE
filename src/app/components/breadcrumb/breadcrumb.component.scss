@@ -3,26 +3,38 @@
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
+  gap: 14px;
+  max-width: 100%;
   padding-block: 14px;
+  font-size: 15px;
+
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 4px;
+    height: 26px;
+    margin-inline-end: 12px;
+    border-radius: 4px;
+    background-color: $brand-lime;
+  }
 
   &__home {
     display: flex;
     align-items: center;
-    color: $color-text-secondary;
+    flex-shrink: 0;
+    color: $brand-green;
     text-decoration: none;
-    transition: color 0.15s;
+    transition: color 0.25s ease;
 
     &:hover {
-      color: $color-accent;
+      color: $brand-green-bright;
     }
   }
 
   &__home-icon {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     background-color: currentColor;
     mask-image: url('../../../assets/icons/icon-home.svg');
     mask-repeat: no-repeat;
@@ -34,7 +46,8 @@
     display: block;
     width: 10px;
     height: 10px;
-    background-color: $color-element;
+    background-color: $brand-text-secondary;
+    opacity: 0.7;
     mask-image: url('../../../assets/icons/icon-arrow-up.svg');
     mask-repeat: no-repeat;
     mask-position: center;
@@ -43,19 +56,40 @@
     flex-shrink: 0;
   }
 
+  &__link,
+  &__current {
+    position: relative;
+    white-space: nowrap;
+  }
+
   &__link {
-    color: $color-text-secondary;
+    color: $brand-text-secondary;
+    font-weight: 500;
     text-decoration: none;
-    transition: color 0.15s;
+    transition: color 0.25s ease;
 
     &:hover {
-      color: $color-accent;
-      text-decoration: underline;
+      color: $brand-green-bright;
     }
   }
 
   &__current {
-    color: $color-text-main;
-    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-block-end: 6px;
+    margin-block-end: -6px;
+    color: $brand-text;
+    font-weight: 800;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 3px;
+      background-color: $brand-lime;
+    }
   }
 }

@@ -15,7 +15,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ColorValue } from '@app/models/config.models';
 import { createSlug } from '@app/utils/slug.util';
-import { getUsageLabel, isValueUsed } from '../attribute-usage.util';
+import { getUsageLabel, isValueUsed } from '@utils/crm/attribute-usage.util';
+import { COLOR_ATTRIBUTE_COLUMNS } from '@constants/crm/configuration.const';
+import { AttributeEditState } from '@models/crm/configuration.models';
 
 @Component({
   selector: 'app-color-attribute-tab',
@@ -43,18 +45,9 @@ export class ColorAttributeTabComponent {
   }>();
   @Output() removeColor = new EventEmitter<string>();
 
-  readonly colorColumns = [
-    'preview',
-    'name',
-    'hex',
-    'slug',
-    'usage',
-    'actions',
-  ];
+  readonly colorColumns = COLOR_ATTRIBUTE_COLUMNS;
   readonly showAddRow = signal(false);
-  readonly editingColor = signal<{ oldSlug: string; form: FormGroup } | null>(
-    null,
-  );
+  readonly editingColor = signal<AttributeEditState | null>(null);
   readonly confirmDeleteColor = signal<string | null>(null);
 
   readonly addForm = new FormGroup({

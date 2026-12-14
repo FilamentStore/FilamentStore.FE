@@ -1,142 +1,440 @@
 @use 'variables' as *;
 @use 'mixins/mixins' as *;
 
+// Ширина картинки жабки. Лапи на картинці — на ~68% її висоти,
+// а висота = половина ширини, тож лапи на 0.34 * ширини від верху.
+$frog-w-mobile: 220px;
+$frog-w-desktop: 360px;
+$frog-right-mobile: 8px;
+$frog-right-desktop: 40px;
+
+@function frog-top($w) {
+  // Опускаємо лапи трохи нижче верхнього краю картки (на 14px)
+  @return -0.34 * $w + 14px;
+}
+
+// Блок неонової лінії: ширина 1.6 жабки, висота 0.45 жабки,
+// по центру жабки по горизонталі, низ — рівно на верхньому краї картки.
+@mixin neon-box($w, $right) {
+  top: -0.45 * $w;
+  right: $right - 0.3 * $w;
+  width: 1.6 * $w;
+  height: 0.45 * $w;
+}
+
 .footer {
-  border-top: 1px solid $color-element;
-  background-color: $color-bg;
-  padding-block: 32px;
-  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   width: 100%;
+  box-sizing: border-box;
+  padding: 72px 0 24px;
+  background-color: $brand-bg;
+  color: $brand-text;
 
-  &-container {
-    @include content-padding-in-line();
-    @include grid-layout;
-    row-gap: 24px;
+  @include on-desktop {
+    padding: 110px 0 32px;
+  }
+
+  // ===== Page background hills =====
+  &-hills {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+
+    &__back {
+      fill: $brand-green-soft;
+      opacity: 0.75;
+    }
+  }
+
+  // ===== Wrapper (holds frog + card) =====
+  &-wrap {
+    position: relative;
+    margin-inline: 6px;
+
+    @include on-tablet {
+      margin-inline: 10px;
+    }
+
+    @include on-desktop {
+      margin-inline: clamp(12px, 3vw, 64px);
+    }
+  }
+
+  // ===== Frog peeking over the card =====
+  &-frog {
+    position: absolute;
+    top: frog-top($frog-w-mobile);
+    right: $frog-right-mobile;
+    z-index: 2;
+    width: $frog-w-mobile;
+    height: auto;
+    pointer-events: none;
+
+    @include on-desktop {
+      top: frog-top($frog-w-desktop);
+      right: $frog-right-desktop;
+      width: $frog-w-desktop;
+    }
+  }
+
+  // ===== Neon line behind the frog =====
+  // Центр лінії збігається з центром жабки, низ — з верхнім краєм картки.
+  &-neon {
+    @include neon-box($frog-w-mobile, $frog-right-mobile);
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    filter: drop-shadow(0 0 4px rgba($brand-lime, 0.45));
+
+    @include on-desktop {
+      @include neon-box($frog-w-desktop, $frog-right-desktop);
+    }
+
+    path {
+      stroke: $brand-lime;
+      stroke-width: 2;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  // ===== Card =====
+  &-card {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    isolation: isolate;
+    container-type: inline-size;
+    padding: 28px 20px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 18px 50px rgba(74, 122, 28, 0.1);
+    backdrop-filter: blur(6px);
+
+    @include on-tablet {
+      padding: 32px 32px 28px;
+    }
+
+    @include on-desktop {
+      padding: 36px 56px 30px;
+      border-radius: 32px;
+    }
+  }
+
+  // ===== Decorative spool with filament thread =====
+  // Розміри — у cqw (відсотки ширини картки), тож котушка стоїть
+  // на тому самому місці на будь-якій ширині екрана.
+  // На картинці жолоб нитки — на ~72% висоти, висота = 1/3 ширини:
+  // опускаємо її так, щоб нитка проходила на рівні копірайту.
+  &-spool {
+    $w: 48cqw;
+
+    position: absolute;
+    z-index: 1;
+    display: none;
+    left: 16cqw;
+    bottom: calc(34px - 0.275 * #{$w} / 3);
+    width: $w;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+
+    @include on-wide {
+      display: block;
+    }
+  }
+
+  &-main,
+  &-bottom {
+    position: relative;
+    z-index: 2;
+  }
+
+  // ===== Bottom row: copyright + slogan =====
+  &-bottom {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-  }
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 28px;
 
-  &-logo {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    grid-column: 1 / -1;
-
-    @include on-tablet {
-      grid-column: 1 / 4;
+    @include on-wide {
+      margin-top: 44px;
     }
 
-    @include on-desktop {
-      grid-column: 1 / 8;
+    &__copy {
+      color: $brand-text-secondary;
+      font-size: 12px;
     }
 
-    &-icon {
-      width: 160px;
-      height: auto;
-      @include img-hover-scale(1.1);
-    }
-  }
-
-  &-nav-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    grid-column: 1 / -1;
-
-    @include on-tablet {
-      flex-direction: row;
+    &__slogan {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 32px;
-      grid-column: 4 / 10;
-    }
-
-    @include on-desktop {
-      grid-column: 8 / 17;
-      justify-content: space-between;
-    }
-
-    &-link {
-      color: $color-text-secondary;
-      text-decoration: none;
+      gap: 18px;
+      color: $brand-text-secondary;
+      font-size: 13px;
       font-weight: 600;
-      transition: color 0.2s ease;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      opacity: 0.85;
 
-      &:hover {
-        color: $color-accent;
+      @include on-wide {
+        margin-right: 8cqw;
+        font-size: 16px;
+      }
+
+      &::before,
+      &::after {
+        content: '';
+        width: 48px;
+        height: 2px;
+        border-radius: 2px;
+        background-color: $brand-lime;
       }
     }
   }
 
-  &-phone {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: $color-text-secondary;
-    transition: color 0.2s ease;
+  // ===== Grid =====
+  &-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
 
-    &:hover {
-      color: $color-accent;
+    @include on-tablet {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 32px;
+    }
+
+    @include on-wide {
+      grid-template-columns: 1.25fr 1fr 1.2fr;
+      gap: 0;
+    }
+  }
+
+  // ===== Brand =====
+  &-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    @include on-tablet {
+      grid-column: 1 / -1;
+    }
+
+    @include on-wide {
+      grid-column: auto;
+      padding-right: 32px;
+    }
+
+    &__logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      color: $brand-text;
+      text-decoration: none;
+      @include img-hover-scale(1.03);
+    }
+
+    &__logo-icon {
+      display: block;
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+    }
+
+    &__logo-text {
+      display: flex;
+      align-items: center;
+    }
+
+    &__logo-name {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+
+      span {
+        color: $brand-lime-dark;
+      }
+    }
+
+    &__text {
+      margin: 0;
+      max-width: 300px;
+      color: $brand-text-secondary;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+  }
+
+  // ===== Social =====
+  &-social {
+    display: flex;
+    gap: 12px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+
+    &__link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba($brand-green, 0.08);
+      border-radius: 14px;
+      background: linear-gradient(180deg, $brand-surface 0%, $brand-bg 100%);
+      color: $brand-green-dark;
+      box-shadow:
+        0 6px 16px rgba($brand-green, 0.12),
+        inset 0 1px 0 $brand-surface;
+      transition:
+        transform 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+
+      svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        color: $brand-green;
+        box-shadow:
+          0 10px 22px rgba($brand-green, 0.18),
+          inset 0 1px 0 $brand-surface;
+      }
+    }
+  }
+
+  // ===== Columns =====
+  &-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    @include on-wide {
+      padding-left: 32px;
+      border-left: 1px solid $brand-border;
+    }
+
+    &__title {
+      margin: 0;
+      color: $brand-text;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  // ===== Navigation =====
+  &-nav {
+    &__list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &__link {
+      display: block;
+      width: fit-content;
+      min-width: 120px;
+      margin-left: -12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: $brand-text;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+
+      &:hover,
+      &.is-active {
+        background-color: $brand-lime-soft;
+      }
+    }
+  }
+
+  // ===== Contacts =====
+  &-contacts {
+    &__list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &__item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     &__icon {
       display: block;
-      width: 14px;
-      height: 14px;
       flex-shrink: 0;
-      background-color: currentColor;
-      mask-image: url('../../../../assets/icons/icon-phone.svg');
-      mask-size: contain;
-      mask-repeat: no-repeat;
-      mask-position: center;
+      width: 18px;
+      height: 18px;
+      color: $brand-green-bright;
+
+      &--phone {
+        width: 15px;
+        height: 15px;
+        margin-inline: 2px;
+        background-color: currentColor;
+        mask-image: url('../../../../assets/icons/icon-phone.svg');
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: center;
+      }
     }
 
-    &__text {
-      display: flex;
-      flex-direction: column;
+    &__value {
+      color: $brand-text;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s ease;
     }
 
-    &__label {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      opacity: 0.6;
-      line-height: 1.3;
+    a#{&}__value:hover {
+      color: $brand-green;
     }
 
-    &__number {
-      font-size: 13px;
+    &__cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      margin-top: 6px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      @include brand-lime-surface;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      line-height: 1.3;
-    }
-  }
+      text-decoration: none;
 
-  &-back-container {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 16px;
-    grid-column: 1 / -1;
-
-    @include on-tablet {
-      grid-column: 10 / -1;
-      justify-content: flex-end;
-    }
-
-    @include on-desktop {
-      grid-column: 17 / -1;
-    }
-
-    &-text {
-      color: $color-text-secondary;
-    }
-
-    &-button {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
+      .footer-contacts__icon {
+        color: $brand-text;
+      }
     }
   }
 }

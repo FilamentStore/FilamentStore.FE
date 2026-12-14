@@ -1,3 +1,4 @@
+@use 'variables' as *;
 @use 'mixins/mixins' as *;
 @use 'inputs';
 
@@ -15,7 +16,7 @@ app-site-shell {
 html {
   scroll-behavior: smooth;
 
-  font-family: Mont, sans-serif;
+  font-family: $font-family-base;
   font-size: 14px;
   font-weight: 600;
   line-height: 21px;
@@ -23,6 +24,13 @@ html {
   letter-spacing: 0;
 
   background-color: var(--color-bg);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 button {
@@ -81,7 +89,6 @@ h4 {
 }
 
 .uppercase {
-  font-family: Mont, sans-serif;
   font-size: 12px;
   font-weight: 800;
   line-height: 11px;
@@ -90,7 +97,6 @@ h4 {
 }
 
 .buttonText {
-  font-family: Mont, sans-serif;
   font-size: 14px;
   font-weight: 700;
   line-height: 21px;
@@ -98,7 +104,6 @@ h4 {
 }
 
 .smallText {
-  font-family: Mont, sans-serif;
   font-size: 12px;
   font-weight: 700;
   line-height: 15px;

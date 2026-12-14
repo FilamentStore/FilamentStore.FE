@@ -1,5 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
@@ -13,14 +21,24 @@ import { BreadcrumbComponent } from '@app/components/breadcrumb/breadcrumb.compo
 import { SeoService } from '@app/services/seo.service';
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
 import { Product, ProductVariation } from '@app/models/product.models';
+import { isNotFound } from '@app/utils/api-error.util';
 import { selectFavoriteItems } from '@store/favorites/favorites.selectors';
+import { FavoriteItem } from '@store/favorites/favorites.state';
 import { FavoritesActions } from '@store/favorites/favorites.actions';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 
+const PRODUCT_NAMES_KEY = 'fs_product_names';
+
 interface FavoriteCard {
   product: Product;
   variation: ProductVariation;
+}
+
+interface FavoriteGroup {
+  productId: number;
+  cards: FavoriteCard[];
+  loaded: boolean;
 }
 
 @Component({
@@ -40,6 +58,9 @@ export class FavoritesComponent implements OnInit {
   private productsService = inject(ProductsService);
   private variationsService = inject(VariationsService);
   private seo = inject(SeoService);
+  private snackBar = inject(MatSnackBar);
+  private readonly unavailableNotice =
+    viewChild.required<TemplateRef<unknown>>('unavailableNotice');
 
   readonly favoriteItems = toSignal(this.store.select(selectFavoriteItems), {
     initialValue: [] as { productId: number; variationId: number }[],
@@ -78,33 +99,96 @@ export class FavoritesComponent implements OnInit {
         switchMap(response => {
           const products = response.products;
 
-          if (!products.length) return of([]);
+          if (!products.length) return of([] as FavoriteGroup[]);
 
           return forkJoin(
             products.map(product =>
               this.variationsService.getVariations(product.id).pipe(
-                map(variations => {
+                map((variations): FavoriteGroup => {
                   const wantedIds = pairs
                     .filter(p => p.productId === product.id)
                     .map(p => p.variationId);
 
-                  return variations
-                    .filter(
-                      v => v.status === 'publish' && wantedIds.includes(v.id),
-                    )
-                    .map(variation => ({ product, variation }));
+                  return {
+                    productId: product.id,
+                    cards: variations
+                      .filter(
+                        v => v.status === 'publish' && wantedIds.includes(v.id),
+                      )
+                      .map(variation => ({ product, variation })),
+                    loaded: true,
+                  };
                 }),
-                catchError(() => of([])),
+                catchError((err: unknown) =>
+                  of<FavoriteGroup>({
+                    productId: product.id,
+                    cards: [],
+                    loaded: isNotFound(err),
+                  }),
+                ),
               ),
             ),
-          ).pipe(map(groups => (groups as FavoriteCard[][]).flat()));
+          );
         }),
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
-        next: cards => this.cards.set(cards),
+        next: groups => {
+          const cards = groups.flatMap(g => g.cards);
+          const failedIds = groups.filter(g => !g.loaded).map(g => g.productId);
+
+          this.cards.set(cards);
+          this.rememberNames(cards);
+          this.removeUnavailable(
+            pairs.filter(
+              p =>
+                !failedIds.includes(p.productId) &&
+                !cards.some(c => c.variation.id === p.variationId),
+            ),
+          );
+        },
         error: () => {},
       });
+  }
+
+  private removeUnavailable(items: FavoriteItem[]): void {
+    if (!items.length) return;
+
+    items.forEach(({ productId, variationId }) =>
+      this.store.dispatch(FavoritesActions.toggle({ productId, variationId })),
+    );
+
+    const names = this.savedNames();
+
+    this.snackBar.openFromTemplate(this.unavailableNotice(), {
+      data: {
+        names: items.flatMap(i => names[i.variationId] ?? []),
+        text:
+          items.length === 1
+            ? 'Товар більше недоступний, ми прибрали його з обраного'
+            : 'Деякі товари більше недоступні, ми прибрали їх з обраного',
+      },
+      duration: 8000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
+    });
+  }
+
+  private savedNames(): Record<number, string> {
+    return JSON.parse(localStorage.getItem(PRODUCT_NAMES_KEY) ?? '{}');
+  }
+
+  private rememberNames(cards: FavoriteCard[]): void {
+    const names = this.savedNames();
+
+    cards.forEach(({ product, variation }) => {
+      names[variation.id] = variation.custom_name?.trim() || product.name;
+    });
+    localStorage.setItem(PRODUCT_NAMES_KEY, JSON.stringify(names));
+  }
+
+  closeNotice(): void {
+    this.snackBar.dismiss();
   }
 
   onToggleFavorite(event: ProductCardEvent): void {
@@ -124,6 +208,7 @@ export class FavoritesComponent implements OnInit {
       CartActions.add({
         productId: event.product.id,
         variationId: event.variation.id,
+        quantity: event.quantity,
       }),
     );
   }

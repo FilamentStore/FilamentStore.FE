@@ -1,0 +1,64 @@
+@use 'variables' as *;
+@use 'mixins/mixins' as *;
+
+.scroll-top {
+  // --scroll-progress (0..1) задається з компонента
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid $brand-surface;
+  border-radius: 50%;
+  @include brand-lime-surface;
+  box-shadow:
+    0 0 0 2px $brand-green-bright,
+    0 8px 20px rgba($brand-green-bright, 0.35);
+  cursor: pointer;
+  pointer-events: none;
+  opacity: var(--scroll-progress, 0);
+  // Поки кнопка проявляється — легко «виїжджає» знизу
+  transform: translateY(calc((1 - var(--scroll-progress, 0)) * 16px));
+  transition:
+    opacity 0.2s linear,
+    transform 0.2s ease-out,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease;
+
+  @include on-tablet {
+    right: 24px;
+    bottom: 24px;
+    width: 46px;
+    height: 46px;
+  }
+
+  &.is-visible {
+    pointer-events: auto;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover {
+    box-shadow:
+      0 0 0 2px $brand-green,
+      0 12px 26px rgba($brand-green-bright, 0.45);
+
+    svg {
+      transform: translateY(-2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-green;
+    outline-offset: 3px;
+  }
+}

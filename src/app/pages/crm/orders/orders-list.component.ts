@@ -14,7 +14,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '@app/components/confirm-dialog/confirm-dialog.component';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Order, OrdersService } from '@app/services/orders.service';
+import { OrdersService } from '@app/services/orders.service';
+import { Order } from '@models/order.models';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
 import { ColorValue, SimpleAttributeOption } from '@app/models/config.models';
 import {
@@ -22,71 +23,19 @@ import {
   selectAttributeSimpleAttributes,
 } from '@store/attributes/attributes.selectors';
 
-interface Transition {
-  label: string;
-  next: string;
-  kind: 'primary' | 'danger';
-}
-
-interface StatusOption {
-  value: string;
-  label: string;
-}
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'Нове',
-  'on-hold': 'Очікує оплати',
-  processing: 'Оплачено',
-  completed: 'Відправлено',
-  cancelled: 'Скасовано',
-  refunded: 'Повернення',
-  failed: 'Помилка оплати',
-};
-
-const STATUS_CLASSES: Record<string, string> = {
-  pending: 'badge--pending',
-  'on-hold': 'badge--onhold',
-  processing: 'badge--processing',
-  completed: 'badge--completed',
-  cancelled: 'badge--cancelled',
-  refunded: 'badge--refunded',
-  failed: 'badge--failed',
-};
-
-const STATUS_TRANSITIONS: Record<string, Transition[]> = {
-  pending: [{ label: 'Реквізити надіслано', next: 'on-hold', kind: 'primary' }],
-  'on-hold': [
-    { label: 'Оплата отримана', next: 'processing', kind: 'primary' },
-  ],
-  processing: [],
-};
-
-const CANCELLABLE = new Set(['pending', 'on-hold', 'processing']);
-const ACTIVE_STATUSES = new Set(['pending', 'on-hold', 'processing']);
-const HISTORY_STATUSES = new Set([
-  'completed',
-  'cancelled',
-  'failed',
-  'refunded',
-]);
-
-const TTN_RE = /^\d{14}$/;
-const PAGE_SIZE = 20;
-
-const ACTIVE_STATUS_OPTIONS: StatusOption[] = [
-  { value: '', label: 'Всі' },
-  { value: 'pending', label: 'Нове' },
-  { value: 'on-hold', label: 'Очікує оплати' },
-  { value: 'processing', label: 'Оплачено' },
-];
-
-const HISTORY_STATUS_OPTIONS: StatusOption[] = [
-  { value: '', label: 'Всі' },
-  { value: 'completed', label: 'Відправлено' },
-  { value: 'cancelled', label: 'Скасовано' },
-  { value: 'refunded', label: 'Повернення' },
-  { value: 'failed', label: 'Помилка' },
-];
+import {
+  ORDER_ACTIVE_STATUSES,
+  ORDER_ACTIVE_STATUS_OPTIONS,
+  ORDER_CANCELLABLE_STATUSES,
+  ORDER_HISTORY_STATUSES,
+  ORDER_HISTORY_STATUS_OPTIONS,
+  ORDER_STATUS_CLASSES,
+  ORDER_STATUS_LABELS,
+  ORDER_STATUS_TRANSITIONS,
+  ORDER_TTN_PATTERN,
+  ORDERS_PAGE_SIZE,
+} from '@constants/crm/orders.const';
+import { OrderStatusTransition } from '@models/crm/orders.models';
 
 @Component({
   selector: 'app-orders-list',
@@ -137,11 +86,14 @@ export class OrdersListComponent implements OnInit {
   readonly currentPage = signal(1);
 
   readonly statusOptions = computed(() =>
-    this.tab() === 'active' ? ACTIVE_STATUS_OPTIONS : HISTORY_STATUS_OPTIONS,
+    this.tab() === 'active'
+      ? ORDER_ACTIVE_STATUS_OPTIONS
+      : ORDER_HISTORY_STATUS_OPTIONS,
   );
 
   readonly tabOrders = computed(() => {
-    const set = this.tab() === 'active' ? ACTIVE_STATUSES : HISTORY_STATUSES;
+    const set =
+      this.tab() === 'active' ? ORDER_ACTIVE_STATUSES : ORDER_HISTORY_STATUSES;
 
     return this.allOrders().filter(o => set.has(o.status));
   });
@@ -168,13 +120,13 @@ export class OrdersListComponent implements OnInit {
   });
 
   readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredOrders().length / PAGE_SIZE)),
+    Math.max(1, Math.ceil(this.filteredOrders().length / ORDERS_PAGE_SIZE)),
   );
 
   readonly pagedOrders = computed(() => {
-    const start = (this.currentPage() - 1) * PAGE_SIZE;
+    const start = (this.currentPage() - 1) * ORDERS_PAGE_SIZE;
 
-    return this.filteredOrders().slice(start, start + PAGE_SIZE);
+    return this.filteredOrders().slice(start, start + ORDERS_PAGE_SIZE);
   });
 
   readonly visiblePages = computed(() => {
@@ -189,11 +141,13 @@ export class OrdersListComponent implements OnInit {
   });
 
   readonly activeCount = computed(
-    () => this.allOrders().filter(o => ACTIVE_STATUSES.has(o.status)).length,
+    () =>
+      this.allOrders().filter(o => ORDER_ACTIVE_STATUSES.has(o.status)).length,
   );
 
   readonly historyCount = computed(
-    () => this.allOrders().filter(o => HISTORY_STATUSES.has(o.status)).length,
+    () =>
+      this.allOrders().filter(o => ORDER_HISTORY_STATUSES.has(o.status)).length,
   );
 
   ngOnInit(): void {
@@ -249,19 +203,19 @@ export class OrdersListComponent implements OnInit {
   }
 
   statusLabel(status: string): string {
-    return STATUS_LABELS[status] ?? status;
+    return ORDER_STATUS_LABELS[status] ?? status;
   }
 
   statusClass(status: string): string {
-    return STATUS_CLASSES[status] ?? '';
+    return ORDER_STATUS_CLASSES[status] ?? '';
   }
 
-  transitions(status: string): Transition[] {
-    return STATUS_TRANSITIONS[status] ?? [];
+  transitions(status: string): OrderStatusTransition[] {
+    return ORDER_STATUS_TRANSITIONS[status] ?? [];
   }
 
   canCancel(status: string): boolean {
-    return CANCELLABLE.has(status);
+    return ORDER_CANCELLABLE_STATUSES.has(status);
   }
 
   isExpanded(id: number): boolean {
@@ -380,7 +334,7 @@ export class OrdersListComponent implements OnInit {
 
     const ttn = this.getTtn(order.id).trim();
 
-    if (!TTN_RE.test(ttn)) {
+    if (!ORDER_TTN_PATTERN.test(ttn)) {
       this.ttnErrors.update(m => ({
         ...m,
         [order.id]: 'ТТН має містити рівно 14 цифр',

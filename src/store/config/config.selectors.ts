@@ -14,3 +14,13 @@ export const selectConfigLoading = createSelector(
   selectConfigState,
   s => s.loading,
 );
+
+export const selectPriceTiers = createSelector(
+  selectConfigState,
+  s => s.priceTiers,
+);
+
+export const selectPricingLoaded = createSelector(
+  selectConfigState,
+  s => s.pricingLoaded,
+);

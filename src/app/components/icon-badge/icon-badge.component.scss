@@ -26,3 +26,26 @@
   justify-content: center;
   line-height: 1;
 }
+
+.badge--brand,
+.badge--dark {
+  min-width: 18px;
+  width: auto;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.badge--brand {
+  background: $brand-lime;
+  color: $brand-text;
+}
+
+.badge--dark {
+  background: $brand-text;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba($brand-text, 0.3);
+}

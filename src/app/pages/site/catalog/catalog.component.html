@@ -1,10 +1,5 @@
 <section class="catalog">
-  <header class="catalog__header">
-    <h2 class="catalog__title">Каталог філаменту</h2>
-    <p class="catalog__subtitle">
-      Знайдіть ідеальний матеріал для вашого 3D-принтера
-    </p>
-  </header>
+  <h1 class="catalog__title">Каталог філаменту</h1>
 
   <div class="catalog__body">
     @if (filtersOpen()) {
@@ -16,217 +11,161 @@
       ></button>
     }
 
-    <div
-      class="catalog__filters-drop"
-      [class.catalog__filters-drop--open]="filtersOpen()"
-      (click)="$event.stopPropagation()"
+    <aside
+      class="catalog__filters"
+      [class.catalog__filters--open]="filtersOpen()"
     >
-      <div class="catalog__filters-top">
-        <div class="catalog__filters-head">
-          <div>
-            <h3 class="catalog__filters-title">Фільтри</h3>
-          </div>
-          <button
-            class="catalog__filters-close"
-            type="button"
-            aria-label="Закрити фільтри"
-            (click)="closeFilters()"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+      <div class="catalog__filters-head">
+        <span class="catalog__filters-title">
+          <span class="catalog__icon catalog__icon--filters"></span>
+          Фільтри
+        </span>
+        <button
+          class="catalog__filters-reset"
+          type="button"
+          [disabled]="activeFiltersCount() === 0"
+          (click)="resetFilters()"
+        >
+          Скинути
+        </button>
+        <button
+          class="catalog__filters-close"
+          type="button"
+          aria-label="Закрити фільтри"
+          (click)="closeFilters()"
+        >
+          <span class="catalog__icon catalog__icon--close"></span>
+        </button>
+      </div>
+
+      <div class="catalog__filters-scroll" (scroll)="hideColorTip()">
+        @for (group of checkGroups(); track group.key) {
+          @let expanded = !collapsedGroups().has(group.key);
+          <div class="catalog__group">
+            <button
+              class="catalog__group-head"
+              type="button"
+              [class.catalog__group-head--open]="expanded"
+              [attr.aria-expanded]="expanded"
+              (click)="toggleGroup(group.key)"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
-        @if (activeFiltersCount() > 0) {
-          <div class="catalog__filters-summary">
-            <span>Обрано фільтрів</span>
-            <strong>{{ activeFiltersCount() }}</strong>
-          </div>
-        }
-
-        <div class="catalog__filters-actions">
-          <button
-            class="catalog__filters-apply"
-            type="button"
-            (click)="applyFilters()"
-          >
-            Застосувати
-          </button>
-          <button
-            class="catalog__filters-reset"
-            type="button"
-            (click)="resetFilters()"
-          >
-            Скинути
-          </button>
-        </div>
-      </div>
-
-      <div class="catalog__filters-scroll">
-        @if (categoriesList().length > 0) {
-          <div class="catalog__filters-group">
-            <p class="catalog__filters-group-title">Матеріал</p>
-            @for (cat of categoriesList(); track cat.id) {
-              <label
-                class="catalog__filters-check"
-                (click)="toggleCategory(cat.id.toString())"
-              >
-                <span
-                  class="catalog__check-box"
-                  [class.catalog__check-box--checked]="
-                    selectedCategories().has(cat.id.toString())
-                  "
-                ></span>
-                {{ cat.name }}
-              </label>
+              {{ group.title }}
+              <span class="catalog__group-chevron"></span>
+            </button>
+            @if (expanded) {
+              <div class="catalog__group-body">
+                @for (option of group.options; track option.value) {
+                  <label class="catalog__check">
+                    <input
+                      class="catalog__check-input"
+                      type="checkbox"
+                      [checked]="selection()[group.key].has(option.value)"
+                      (change)="toggleFilter(group.key, option.value)"
+                    />
+                    <span class="catalog__check-box"></span>
+                    <span class="catalog__check-label">{{ option.label }}</span>
+                  </label>
+                }
+              </div>
             }
           </div>
         }
 
-        @if (brandsList().length > 0) {
-          <div class="catalog__filters-group">
-            <p class="catalog__filters-group-title">Бренд</p>
-            @for (brand of brandsList(); track brand.id) {
-              <label
-                class="catalog__filters-check"
-                (click)="toggleBrand(brand.name)"
-              >
-                <span
-                  class="catalog__check-box"
-                  [class.catalog__check-box--checked]="
-                    selectedBrands().has(brand.name)
-                  "
-                ></span>
-                {{ brand.name }}
-              </label>
+        @if (colors().length > 0) {
+          @let colorsExpanded = !collapsedGroups().has('color');
+          <div class="catalog__group">
+            <button
+              class="catalog__group-head"
+              type="button"
+              [class.catalog__group-head--open]="colorsExpanded"
+              [attr.aria-expanded]="colorsExpanded"
+              (click)="toggleGroup('color')"
+            >
+              Колір
+              <span class="catalog__group-chevron"></span>
+            </button>
+            @if (colorsExpanded) {
+              <div class="catalog__swatches">
+                @for (color of colors(); track color.slug) {
+                  <button
+                    class="catalog__swatch"
+                    type="button"
+                    [class.catalog__swatch--selected]="
+                      selection().color.has(color.slug)
+                    "
+                    [style.background]="swatchBackground(color.hex)"
+                    [attr.aria-label]="color.name"
+                    [attr.aria-pressed]="selection().color.has(color.slug)"
+                    (click)="toggleFilter('color', color.slug)"
+                    (mouseenter)="showColorTip($event, color.name)"
+                    (mouseleave)="hideColorTip()"
+                  ></button>
+                }
+              </div>
             }
-          </div>
-        }
-
-        @if (weightsList().length > 0) {
-          <div class="catalog__filters-group">
-            <p class="catalog__filters-group-title">Вага</p>
-            @for (w of weightsList(); track w.slug) {
-              <label
-                class="catalog__filters-check"
-                (click)="toggleWeight(w.slug)"
-              >
-                <span
-                  class="catalog__check-box"
-                  [class.catalog__check-box--checked]="
-                    selectedWeights().has(w.slug)
-                  "
-                ></span>
-                {{ w.name }}
-              </label>
-            }
-          </div>
-        }
-
-        @if (colorsList().length > 0) {
-          <div class="catalog__filters-group">
-            <p class="catalog__filters-group-title">Колір</p>
-            <div class="catalog__color-select">
-              <button
-                class="catalog__color-select-btn"
-                type="button"
-                (click)="toggleColorsDrop($event)"
-              >
-                <span class="catalog__color-select-preview">
-                  @if (selectedColors().size === 0) {
-                    <span class="catalog__color-placeholder"
-                      >Оберіть кольори</span
-                    >
-                  } @else {
-                    @for (color of colorsList(); track color.slug) {
-                      @if (selectedColors().has(color.slug)) {
-                        <span
-                          class="catalog__color-dot"
-                          [style.background]="swatchBg(color.hex)"
-                        ></span>
-                      }
-                    }
-                    <span class="catalog__color-count"
-                      >{{ selectedColors().size }} обрано</span
-                    >
-                  }
-                </span>
-                <svg
-                  class="catalog__color-chevron"
-                  [class.catalog__color-chevron--open]="colorsDropOpen()"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-
-              @if (colorsDropOpen()) {
-                <div class="catalog__color-drop">
-                  @for (color of colorsList(); track color.slug) {
-                    <button
-                      class="catalog__color-swatch"
-                      type="button"
-                      [class.catalog__color-swatch--selected]="
-                        selectedColors().has(color.slug)
-                      "
-                      [style.background]="swatchBg(color.hex)"
-                      [attr.data-label]="color.name"
-                      (click)="toggleColor(color.slug)"
-                    ></button>
-                  }
-                </div>
-              }
-            </div>
           </div>
         }
       </div>
-    </div>
+
+      @if (colorTip(); as tip) {
+        <span
+          class="catalog__color-tip"
+          [style.left.px]="tip.x"
+          [style.top.px]="tip.y"
+          >{{ tip.name }}</span
+        >
+      }
+
+      <div class="catalog__filters-footer">
+        <button
+          class="catalog__filters-apply"
+          type="button"
+          (click)="closeFilters()"
+        >
+          Показати {{ totalItems() }} {{ productsWord(totalItems()) }}
+        </button>
+      </div>
+    </aside>
 
     <div class="catalog__main">
-      <app-breadcrumb [items]="[{ label: 'Каталог' }]" />
-
       <div class="catalog__toolbar">
-        <div class="catalog__filters-wrap">
+        <div class="catalog__pills">
+          <button
+            class="catalog__pill"
+            type="button"
+            [class.catalog__pill--active]="selection().category.size === 0"
+            (click)="selectCategory(null)"
+          >
+            <span class="catalog__pill-icon catalog__pill-icon--all"></span>
+            Усі товари
+          </button>
+          @for (category of categoryOptions(); track category.value) {
+            <button
+              class="catalog__pill"
+              type="button"
+              [class.catalog__pill--active]="
+                selection().category.size === 1 &&
+                selection().category.has(category.value)
+              "
+              (click)="selectCategory(category.value)"
+            >
+              <span
+                class="catalog__pill-icon catalog__pill-icon--{{
+                  ($index % pillIconCount) + 1
+                }}"
+              ></span>
+              {{ category.label }}
+            </button>
+          }
+        </div>
+
+        <div class="catalog__toolbar-side">
           <button
             class="catalog__filters-btn"
             type="button"
-            (click)="toggleFilters()"
+            (click)="openFilters()"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="8" y1="12" x2="16" y2="12" />
-              <line x1="11" y1="18" x2="13" y2="18" />
-            </svg>
+            <span class="catalog__icon catalog__icon--filters"></span>
             Фільтри
             @if (activeFiltersCount() > 0) {
               <span class="catalog__filters-badge">{{
@@ -234,27 +173,34 @@
               }}</span>
             }
           </button>
+
+          <span class="catalog__found">
+            Знайдено:
+            <strong>{{ totalItems() }} {{ productsWord(totalItems()) }}</strong>
+          </span>
         </div>
       </div>
 
-      @if (loading()) {
-        <app-skeleton variant="product-grid" [count]="8" />
-      }
+      <app-breadcrumb [items]="[{ label: 'Каталог' }]" />
 
-      @if (!loading() && items.length === 0) {
-        <div class="catalog__empty">
-          <p>Товари не знайдено</p>
-        </div>
-      }
-
-      @if (!loading() && items.length > 0) {
+      @if (items().length === 0 && loading()) {
         <div class="catalog__grid">
-          @for (item of items; track item.variation.id) {
+          <app-skeleton variant="product-cards" [count]="skeletonCount" />
+        </div>
+      } @else if (items().length === 0) {
+        <p class="catalog__empty">Товари не знайдено</p>
+      } @else {
+        <div
+          class="catalog__grid"
+          [class.catalog__grid--loading]="loading()"
+          [attr.aria-busy]="loading()"
+        >
+          @for (item of items(); track item.variation.id) {
             <app-product-card
               [product]="item.product"
               [variation]="item.variation"
-              [isFavorite]="favoriteVariationIds().includes(item.variation.id)"
-              [isInCart]="cartVariationIds().includes(item.variation.id)"
+              [isFavorite]="favoriteIds().has(item.variation.id)"
+              [isInCart]="cartIds().has(item.variation.id)"
               [isOnRate]="true"
               (addToCart)="onAddToCart($event)"
               (toggleFavorite)="onToggleFavorite($event)"
@@ -263,26 +209,15 @@
         </div>
 
         @if (totalPages() > 1) {
-          <nav class="catalog__pagination">
+          <nav class="catalog__pagination" aria-label="Сторінки каталогу">
             <button
-              class="catalog__page-btn catalog__page-btn--nav"
+              class="catalog__page-btn"
+              type="button"
+              aria-label="Попередня сторінка"
               [disabled]="currentPage() === 1"
               (click)="goToPage(currentPage() - 1)"
-              aria-label="Попередня сторінка"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
+              <span class="catalog__icon catalog__icon--prev"></span>
             </button>
 
             @for (page of pageNumbers(); track $index) {
@@ -291,7 +226,9 @@
               } @else {
                 <button
                   class="catalog__page-btn"
+                  type="button"
                   [class.catalog__page-btn--active]="page === currentPage()"
+                  [attr.aria-current]="page === currentPage() ? 'page' : null"
                   (click)="goToPage(page)"
                 >
                   {{ page }}
@@ -300,24 +237,13 @@
             }
 
             <button
-              class="catalog__page-btn catalog__page-btn--nav"
+              class="catalog__page-btn"
+              type="button"
+              aria-label="Наступна сторінка"
               [disabled]="currentPage() === totalPages()"
               (click)="goToPage(currentPage() + 1)"
-              aria-label="Наступна сторінка"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
+              <span class="catalog__icon catalog__icon--next"></span>
             </button>
           </nav>
         }

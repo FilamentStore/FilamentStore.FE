@@ -48,31 +48,29 @@
   }
 </td>
 
-<td class="col-price">
-  <mat-form-field appearance="outline" class="inline-field">
-    <input
-      matInput
-      [formControl]="form.controls.regular_price"
-      placeholder="0.00"
-      type="number"
-      min="0"
-    />
-    <span matTextSuffix>₴</span>
-  </mat-form-field>
-</td>
-
-<td class="col-price">
-  <mat-form-field appearance="outline" class="inline-field">
-    <input
-      matInput
-      [formControl]="form.controls.sale_price"
-      placeholder="—"
-      type="number"
-      min="0"
-    />
-    <span matTextSuffix>₴</span>
-  </mat-form-field>
-</td>
+@for (tier of priceColumns(); track tier.field) {
+  <td class="col-price">
+    <mat-form-field
+      appearance="outline"
+      class="inline-field"
+      [class.inline-field--inherited]="!!priceHints()[tier.field].hint"
+      [matTooltip]="priceTooltip(tier.field)"
+      [matTooltipDisabled]="!priceTooltip(tier.field)"
+      matTooltipPosition="above"
+    >
+      <input
+        matInput
+        [formControl]="priceControl(tier.field)"
+        [placeholder]="priceHints()[tier.field].placeholder"
+        [attr.aria-label]="'Ціна ' + tier.label"
+        type="number"
+        (wheel)="$any($event.target).blur()"
+        min="0"
+      />
+      <span matTextSuffix>₴</span>
+    </mat-form-field>
+  </td>
+}
 
 <td class="col-stock">
   <mat-form-field appearance="outline" class="inline-field inline-field--sm">
@@ -80,6 +78,7 @@
       matInput
       [formControl]="form.controls.stock_quantity"
       type="number"
+      (wheel)="$any($event.target).blur()"
       min="0"
     />
   </mat-form-field>
@@ -101,6 +100,7 @@
       matInput
       [formControl]="form.controls.box_qty"
       type="number"
+      (wheel)="$any($event.target).blur()"
       min="1"
       placeholder="—"
     />

@@ -7,28 +7,12 @@
       ]"
     />
 
-    <!-- ── Success ─────────────────────────────────────────────────────── -->
     @if (submitted()) {
       <div class="checkout__success">
-        <div class="checkout__success-icon">
-          <svg viewBox="0 0 64 64" fill="none">
-            <circle
-              cx="32"
-              cy="32"
-              r="30"
-              stroke="currentColor"
-              stroke-width="3"
-            />
-            <polyline
-              points="18 33 27 42 46 22"
-              stroke="currentColor"
-              stroke-width="3.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-        <h2 class="checkout__success-title">Замовлення прийнято!</h2>
+        <span class="checkout__success-badge" aria-hidden="true">
+          <span class="checkout__success-icon"></span>
+        </span>
+        <h1 class="checkout__success-title">Замовлення прийнято!</h1>
         <p class="checkout__success-sub">
           Ми зв'яжемося з вами найближчим часом для підтвердження.
         </p>
@@ -43,9 +27,9 @@
         </div>
       </div>
     } @else {
-      <!-- ── Layout ──────────────────────────────────────────────────────── -->
+      <h1 class="checkout__title">Оформлення замовлення</h1>
+
       <div class="checkout__layout">
-        <!-- Form ─────────────────────────────────────────────────────────── -->
         <form
           [formGroup]="form"
           (ngSubmit)="submit()"
@@ -233,36 +217,21 @@
                     (click)="openMapModal()"
                     title="Обрати на мапі"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path
-                        d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
-                      />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
+                    <span
+                      class="checkout__map-btn-icon"
+                      aria-hidden="true"
+                    ></span>
                     На мапі
                   </button>
                 </div>
 
                 @if (selectedWarehouse()) {
                   <div class="checkout__warehouse-badge">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    <span>
+                    <span
+                      class="checkout__warehouse-badge-icon"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="checkout__warehouse-badge-text">
                       @if (selectedWarehouse()!.Number) {
                         НП №{{ selectedWarehouse()!.Number }} —
                       }
@@ -271,18 +240,13 @@
                     <button
                       type="button"
                       class="checkout__warehouse-badge-clear"
+                      aria-label="Скинути відділення"
                       (click)="clearWarehouse()"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                      >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
+                      <span
+                        class="checkout__warehouse-badge-clear-icon"
+                        aria-hidden="true"
+                      ></span>
                     </button>
                   </div>
                 }
@@ -324,29 +288,25 @@
             </div>
           </section>
 
-          <!-- Submit (mobile — below summary on desktop) -->
           @if (orderError()) {
-            <p class="checkout__order-error">{{ orderError() }}</p>
+            <p class="checkout__order-error" role="alert">{{ orderError() }}</p>
           }
-          <div class="checkout__submit-wrap">
-            <button
-              class="checkout__submit"
-              type="submit"
-              [disabled]="submitting()"
-            >
-              @if (submitting()) {
-                <span class="checkout__submit-spin"></span>
-                Оформлення...
-              } @else {
-                Оформити замовлення
-              }
-            </button>
-          </div>
+          <button
+            class="checkout__submit"
+            type="submit"
+            [disabled]="submitting()"
+          >
+            @if (submitting()) {
+              <span class="checkout__submit-spin"></span>
+              Оформлення...
+            } @else {
+              Оформити замовлення
+            }
+          </button>
         </form>
 
-        <!-- Summary ────────────────────────────────────────────────────────── -->
         <aside class="checkout__summary">
-          <h3 class="checkout__summary-title">Ваше замовлення</h3>
+          <h2 class="checkout__summary-title">Ваше замовлення</h2>
 
           @if (cartLoading()) {
             <div class="checkout__summary-skeleton">
@@ -382,16 +342,12 @@
                       item.product.name
                     }}</span>
                     <span class="checkout__item-qty">
-                      {{ item.quantity }} ящ. × {{ getBoxQty(item) }} шт. =
-                      {{ getTotalSpools(item) }} шт.
+                      {{ item.quantity }} шт ×
+                      {{ getUnitPrice(item) | number: '1.0-2' }} ₴
                     </span>
                   </div>
                   <span class="checkout__item-price">
-                    {{
-                      getItemPrice(item) * getTotalSpools(item)
-                        | number: '1.0-0'
-                    }}
-                    ₴
+                    {{ getLineTotal(item) | number: '1.0-0' }} ₴
                   </span>
                 </li>
               }
@@ -403,14 +359,7 @@
             </div>
 
             <div class="checkout__summary-count">
-              {{ totalCount() }}
-              {{
-                totalCount() === 1
-                  ? 'товар'
-                  : totalCount() < 5
-                    ? 'товари'
-                    : 'товарів'
-              }}
+              {{ totalCount() }} {{ productsWord(totalCount()) }}
             </div>
           }
         </aside>

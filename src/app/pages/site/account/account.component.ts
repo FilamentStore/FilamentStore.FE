@@ -23,7 +23,8 @@ import {
   NpWarehouse,
 } from '@app/services/nova-poshta.service';
 import { AuthService } from '@app/services/auth/auth.service';
-import { Order, OrderItem, OrdersService } from '@app/services/orders.service';
+import { OrdersService } from '@app/services/orders.service';
+import { Order, OrderItem } from '@models/order.models';
 import { Address } from '@app/models/auth.models';
 import { selectCurrentUser } from '@store/auth/auth.selectors';
 

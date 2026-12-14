@@ -18,6 +18,7 @@ import { finalize } from 'rxjs/operators';
 import { Brand } from '@app/models/config.models';
 import { BrandsService } from '@app/services/tempService/brands.service';
 import { createSlug } from '@app/utils/slug.util';
+import { BRANDS_COLUMNS } from '@constants/crm/configuration.const';
 
 @Component({
   selector: 'app-brands-tab',
@@ -58,7 +59,7 @@ export class BrandsTabComponent implements OnInit {
 
   confirmDeleteId = signal<number | null>(null);
 
-  displayedColumns = ['name', 'slug', 'usage', 'actions'];
+  readonly displayedColumns = BRANDS_COLUMNS;
 
   ngOnInit(): void {
     this.loadBrands();

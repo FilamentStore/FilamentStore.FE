@@ -8,6 +8,7 @@
   computed,
   inject,
   signal,
+  viewChildren,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
@@ -24,30 +25,19 @@ import {
   MatCheckboxChange,
 } from '@angular/material/checkbox';
 import { VariationRowComponent } from '@pages/crm/products/variation-row/variation-row.component';
+import { Store } from '@ngrx/store';
+import { selectPriceTiers } from '@store/config/config.selectors';
+import {
+  apiErrorMessage,
+  parseInvalidPriceTiers,
+} from '@app/utils/api-error.util';
 import { AttributeValue, ProductVariation } from '@models/product.models';
 import { ColorValue, SimpleAttributeOption } from '@app/models/config.models';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
 import { VariationsService } from '@app/services/tempService/variations.service';
-
-function optionKey(attrs: { option: string }[]): string {
-  return attrs
-    .map(a => a.option)
-    .sort()
-    .join('|');
-}
-
-interface AttributeOption {
-  label: string;
-  value: string;
-}
-
-function cartesianProduct(arrays: string[][]): string[][] {
-  if (arrays.length === 0) return [[]];
-  const [first, ...rest] = arrays;
-  const restProduct = cartesianProduct(rest);
-
-  return first.flatMap(option => restProduct.map(combo => [option, ...combo]));
-}
+import { VariationSaveEvent } from '@models/crm/variations.models';
+import { SelectOption } from '@models/crm/common.models';
+import { cartesianProduct, optionKey } from '@utils/crm/variations.util';
 
 @Component({
   selector: 'app-tab-variations',
@@ -86,6 +76,9 @@ export class TabVariationsComponent implements OnChanges {
 
   private variationsService = inject(VariationsService);
   private snackBar = inject(MatSnackBar);
+  private store = inject(Store);
+
+  readonly priceTiers = this.store.selectSignal(selectPriceTiers);
 
   readonly variations = signal<ProductVariation[]>([]);
   readonly loading = signal(false);
@@ -94,6 +87,59 @@ export class TabVariationsComponent implements OnChanges {
 
   private readonly dirtyIds = signal(new Set<number>());
   readonly hasDirtyVariations = computed(() => this.dirtyIds().size > 0);
+  readonly dirtyCount = computed(() => this.dirtyIds().size);
+
+  private readonly rows = viewChildren(VariationRowComponent);
+  readonly savingAll = signal(false);
+  private batch: {
+    pending: Set<number>;
+    saved: number;
+    failed: number;
+  } | null = null;
+
+  saveAll(): void {
+    if (this.savingAll()) return;
+
+    const dirtyRows = this.rows().filter(row => row.isDirty());
+
+    if (!dirtyRows.length) return;
+
+    this.batch = {
+      pending: new Set(dirtyRows.map(row => row.variation.id)),
+      saved: 0,
+      failed: 0,
+    };
+    this.savingAll.set(true);
+
+    for (const row of dirtyRows) {
+      if (!row.save()) this.settleBatch(row.variation.id, false);
+    }
+  }
+
+  private isInBatch(variationId: number): boolean {
+    return !!this.batch?.pending.has(variationId);
+  }
+
+  private settleBatch(variationId: number, ok: boolean): void {
+    if (!this.batch?.pending.delete(variationId)) return;
+
+    if (ok) this.batch.saved++;
+    else this.batch.failed++;
+
+    if (this.batch.pending.size > 0) return;
+
+    const { saved, failed } = this.batch;
+
+    this.batch = null;
+    this.savingAll.set(false);
+    this.snackBar.open(
+      failed
+        ? `Збережено: ${saved}. Не збережено: ${failed} — перевірте підсвічені поля`
+        : `Збережено варіацій: ${saved}`,
+      'OK',
+      { duration: failed ? 6000 : 3000 },
+    );
+  }
 
   onVariationDirtyChange(variationId: number, dirty: boolean): void {
     this.dirtyIds.update(set => {
@@ -186,7 +232,6 @@ export class TabVariationsComponent implements OnChanges {
             attributes: attrs,
             sku: this.createVariationSku(attrs),
             regular_price: '0',
-            sale_price: '',
             stock_quantity: 0,
             manage_stock: true,
             status: 'publish',
@@ -286,7 +331,7 @@ export class TabVariationsComponent implements OnChanges {
     return option;
   }
 
-  getConfiguredOptions(attrName: string): AttributeOption[] {
+  getConfiguredOptions(attrName: string): SelectOption[] {
     const config = ATTRIBUTE_CONFIGS.find(item => item.label === attrName);
 
     if (!config) {
@@ -306,7 +351,7 @@ export class TabVariationsComponent implements OnChanges {
     }));
   }
 
-  getManualOptions(attribute: AttributeValue): AttributeOption[] {
+  getManualOptions(attribute: AttributeValue): SelectOption[] {
     const selectedValues = new Set(attribute.options);
 
     return this.getConfiguredOptions(attribute.name).filter(option =>
@@ -321,7 +366,6 @@ export class TabVariationsComponent implements OnChanges {
         attributes: [],
         sku: this.createVariationSku([]),
         regular_price: '0',
-        sale_price: '',
         stock_quantity: 0,
         manage_stock: true,
         status: 'publish',
@@ -386,7 +430,6 @@ export class TabVariationsComponent implements OnChanges {
         attributes: attrs,
         sku: this.createVariationSku(attrs),
         regular_price: '0',
-        sale_price: '',
         stock_quantity: 0,
         manage_stock: true,
         status: 'publish',
@@ -404,10 +447,7 @@ export class TabVariationsComponent implements OnChanges {
       });
   }
 
-  onVariationSave(event: {
-    variationId: number;
-    variation: Partial<ProductVariation>;
-  }): void {
+  onVariationSave(event: VariationSaveEvent): void {
     this.variationsService
       .updateVariation(this.productId, event.variationId, event.variation)
       .subscribe({
@@ -418,6 +458,35 @@ export class TabVariationsComponent implements OnChanges {
                 ? updatedVariation
                 : variation,
             ),
+          );
+          event.done?.({ ok: true, variation: updatedVariation });
+          this.settleBatch(event.variationId, true);
+        },
+        error: err => {
+          const tierError = parseInvalidPriceTiers(err);
+          const inBatch = this.isInBatch(event.variationId);
+
+          event.done?.(
+            tierError
+              ? {
+                  ok: false,
+                  field: tierError.field,
+                  message: tierError.message,
+                }
+              : { ok: false },
+          );
+
+          if (inBatch) {
+            this.settleBatch(event.variationId, false);
+
+            return;
+          }
+
+          this.snackBar.open(
+            tierError?.message ??
+              apiErrorMessage(err, 'Не вдалося зберегти варіацію'),
+            'OK',
+            { duration: 6000 },
           );
         },
       });
@@ -533,7 +602,7 @@ export class TabVariationsComponent implements OnChanges {
   private loadVariations(): void {
     this.loading.set(true);
     this.variationsService
-      .getVariations(this.productId)
+      .getCrmVariations(this.productId)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: variations => {

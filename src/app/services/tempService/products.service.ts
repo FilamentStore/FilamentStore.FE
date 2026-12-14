@@ -8,19 +8,58 @@ import {
   WcCategory,
 } from '@models/product.models';
 
+interface ProductsQuery {
+  search?: string;
+  status?: string;
+  category_id?: number | null;
+  page?: number;
+  include?: number[];
+  perPage?: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/products`;
+  private crmUrl = `${environment.apiUrl}/crm`;
 
-  getProducts(filters: {
-    search?: string;
-    status?: string;
-    category_id?: number | null;
-    page?: number;
-    include?: number[];
-    perPage?: number;
-  }): Observable<ProductsListResponse> {
+  getProducts(filters: ProductsQuery): Observable<ProductsListResponse> {
+    return this.http.get<ProductsListResponse>(this.baseUrl, {
+      params: this.toParams(filters),
+    });
+  }
+
+  getCrmProducts(filters: ProductsQuery): Observable<ProductsListResponse> {
+    return this.http.get<ProductsListResponse>(`${this.crmUrl}/products`, {
+      params: this.toParams(filters),
+    });
+  }
+
+  getProduct(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.baseUrl}/${id}`);
+  }
+
+  getCrmProduct(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.crmUrl}/products/${id}`);
+  }
+
+  createProduct(product: Partial<Product>): Observable<Product> {
+    return this.http.post<Product>(this.baseUrl, product);
+  }
+
+  updateProduct(id: number, product: Partial<Product>): Observable<Product> {
+    return this.http.put<Product>(`${this.baseUrl}/${id}`, product);
+  }
+
+  deleteProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  getCrmCategories(): Observable<WcCategory[]> {
+    return this.http.get<WcCategory[]>(`${this.crmUrl}/categories`);
+  }
+
+  private toParams(filters: ProductsQuery): HttpParams {
     let params = new HttpParams().set(
       'per_page',
       String(filters.perPage ?? 20),
@@ -36,28 +75,6 @@ export class ProductsService {
     if (filters.include?.length)
       params = params.set('ids', filters.include.join(','));
 
-    return this.http.get<ProductsListResponse>(this.baseUrl, { params });
-  }
-
-  getProduct(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.baseUrl}/${id}`);
-  }
-
-  createProduct(product: Partial<Product>): Observable<Product> {
-    return this.http.post<Product>(this.baseUrl, product);
-  }
-
-  updateProduct(id: number, product: Partial<Product>): Observable<Product> {
-    return this.http.put<Product>(`${this.baseUrl}/${id}`, product);
-  }
-
-  deleteProduct(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
-
-  getCategories(): Observable<WcCategory[]> {
-    return this.http.get<WcCategory[]>(
-      `${environment.apiUrl}/config/categories`,
-    );
+    return params;
   }
 }

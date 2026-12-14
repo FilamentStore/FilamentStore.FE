@@ -34,6 +34,8 @@ export interface ProductVariation {
   slug?: string;
   image?: ProductImage;
   regular_price: string;
+  price_10: string;
+  price_100: string;
   sale_price: string;
   stock_quantity: number;
   manage_stock: true;
@@ -95,6 +97,8 @@ export interface CatalogVariationItem {
   id: number;
   price: string;
   regular_price: string;
+  price_10: string;
+  price_100: string;
   sale_price: string;
   sku: string;
   stock_quantity: number;

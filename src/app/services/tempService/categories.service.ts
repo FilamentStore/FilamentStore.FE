@@ -13,6 +13,10 @@ export class CategoriesService {
     return this.http.get<WcCategory[]>(this.base);
   }
 
+  getCrmCategories(): Observable<WcCategory[]> {
+    return this.http.get<WcCategory[]>(`${environment.apiUrl}/crm/categories`);
+  }
+
   createCategory(
     name: string,
     slug: string,

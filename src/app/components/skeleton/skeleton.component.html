@@ -1,56 +1,54 @@
+<ng-template #productCard>
+  <article class="skeleton__product-card">
+    <div class="skeleton__product-top">
+      <span class="skeleton__product-brand"></span>
+      <span class="skeleton__product-fav"></span>
+    </div>
+    <div class="skeleton__product-media"></div>
+    <span class="skeleton__product-color"></span>
+    <div class="skeleton__product-body">
+      <span class="skeleton__product-line skeleton__product-line--title"></span>
+      <span
+        class="skeleton__product-line skeleton__product-line--title-short"
+      ></span>
+      <div class="skeleton__product-rating">
+        <span class="skeleton__product-stars"></span>
+        <span class="skeleton__product-reviews"></span>
+      </div>
+      <div class="skeleton__product-tiers">
+        <span
+          class="skeleton__product-tier skeleton__product-tier--active"
+        ></span>
+        <span class="skeleton__product-tier"></span>
+        <span class="skeleton__product-tier"></span>
+      </div>
+      <div class="skeleton__product-actions">
+        <span class="skeleton__product-stepper"></span>
+        <span class="skeleton__product-btn"></span>
+      </div>
+    </div>
+  </article>
+</ng-template>
+
 @switch (variant) {
   @case ('product-grid') {
     <div class="skeleton skeleton--product-grid" aria-hidden="true">
       @for (_ of items; track $index) {
-        <article class="skeleton__product-card">
-          <div class="skeleton__product-media"></div>
-          <div class="skeleton__product-body">
-            <span class="skeleton__product-brand"></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title"
-            ></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title-short"
-            ></span>
-            <div class="skeleton__product-tags">
-              <span class="skeleton__product-tag"></span>
-              <span class="skeleton__product-tag"></span>
-            </div>
-            <span class="skeleton__product-price"></span>
-            <div class="skeleton__product-actions">
-              <span class="skeleton__product-btn"></span>
-              <span class="skeleton__product-icon"></span>
-            </div>
-          </div>
-        </article>
+        <ng-container [ngTemplateOutlet]="productCard" />
       }
     </div>
+  }
+
+  @case ('product-cards') {
+    @for (_ of items; track $index) {
+      <ng-container [ngTemplateOutlet]="productCard" />
+    }
   }
 
   @case ('product-slider') {
     <div class="skeleton skeleton--product-slider" aria-hidden="true">
       @for (_ of items; track $index) {
-        <article class="skeleton__product-card">
-          <div class="skeleton__product-media"></div>
-          <div class="skeleton__product-body">
-            <span class="skeleton__product-brand"></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title"
-            ></span>
-            <span
-              class="skeleton__product-line skeleton__product-line--title-short"
-            ></span>
-            <div class="skeleton__product-tags">
-              <span class="skeleton__product-tag"></span>
-              <span class="skeleton__product-tag"></span>
-            </div>
-            <span class="skeleton__product-price"></span>
-            <div class="skeleton__product-actions">
-              <span class="skeleton__product-btn"></span>
-              <span class="skeleton__product-icon"></span>
-            </div>
-          </div>
-        </article>
+        <ng-container [ngTemplateOutlet]="productCard" />
       }
     </div>
   }
@@ -59,11 +57,8 @@
     <div class="skeleton skeleton--categories" aria-hidden="true">
       @for (_ of items; track $index) {
         <div class="skeleton__category-card">
-          <div class="skeleton__category-body">
-            <span class="skeleton__category-name"></span>
-            <span class="skeleton__category-link"></span>
-          </div>
           <div class="skeleton__category-media"></div>
+          <span class="skeleton__category-name"></span>
         </div>
       }
     </div>
@@ -71,32 +66,26 @@
 
   @case ('product-detail') {
     <div class="skeleton skeleton--product-detail" aria-hidden="true">
-      <div class="skeleton__detail-title-row">
-        <div class="skeleton__detail-heading">
-          <span
-            class="skeleton__detail-line skeleton__detail-line--brand"
-          ></span>
-          <span
-            class="skeleton__detail-line skeleton__detail-line--title"
-          ></span>
-        </div>
-        <div class="skeleton__detail-meta">
-          <div class="skeleton__detail-stars">
-            @for (_ of [1, 2, 3, 4, 5]; track $index) {
-              <span class="skeleton__detail-star"></span>
-            }
-          </div>
-          <span class="skeleton__detail-line skeleton__detail-line--id"></span>
-        </div>
-      </div>
-
       <div class="skeleton__detail-layout">
-        <div class="skeleton__detail-image-col">
-          <div class="skeleton__detail-image"></div>
-        </div>
+        <div class="skeleton__detail-image"></div>
 
         <div class="skeleton__detail-info-col">
-          @for (_ of [1, 2, 3]; track $index) {
+          <div class="skeleton__detail-heading">
+            <span class="skeleton__detail-brand"></span>
+            <span
+              class="skeleton__detail-line skeleton__detail-line--title"
+            ></span>
+          </div>
+          <div class="skeleton__detail-meta">
+            <span
+              class="skeleton__detail-line skeleton__detail-line--rating"
+            ></span>
+            <span
+              class="skeleton__detail-line skeleton__detail-line--id"
+            ></span>
+          </div>
+
+          @for (_ of [1, 2, 3, 4]; track $index) {
             <div class="skeleton__detail-attr">
               <span
                 class="skeleton__detail-line skeleton__detail-line--label"
@@ -109,14 +98,12 @@
             </div>
           }
 
-          <div class="skeleton__detail-divider"></div>
-
-          <div class="skeleton__detail-prices">
-            <span class="skeleton__detail-price"></span>
-            <span class="skeleton__detail-old-price"></span>
-          </div>
+          <span class="skeleton__detail-tiers"></span>
 
           <div class="skeleton__detail-actions">
+            <span
+              class="skeleton__detail-button skeleton__detail-button--qty"
+            ></span>
             <span
               class="skeleton__detail-button skeleton__detail-button--cart"
             ></span>
@@ -125,19 +112,6 @@
             ></span>
           </div>
         </div>
-      </div>
-
-      <div class="skeleton__detail-specs">
-        @for (_ of [1, 2, 3, 4]; track $index) {
-          <div class="skeleton__detail-spec-row">
-            <span
-              class="skeleton__detail-line skeleton__detail-line--spec-key"
-            ></span>
-            <span
-              class="skeleton__detail-line skeleton__detail-line--spec-val"
-            ></span>
-          </div>
-        }
       </div>
 
       <div class="skeleton__detail-desc">

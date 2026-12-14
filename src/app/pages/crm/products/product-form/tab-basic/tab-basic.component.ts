@@ -16,6 +16,7 @@ import {
 import { MediaService } from '@services/tempService/media.service';
 import { ProductImage, WcCategory } from '@models/product.models';
 import { Brand } from '@models/config.models';
+import { PRODUCT_STATUS_OPTIONS } from '@constants/crm/products.const';
 
 @Component({
   selector: 'app-tab-basic',
@@ -47,11 +48,7 @@ export class TabBasicComponent implements OnInit {
   uploadingIndex = signal<number | null>(null);
   uploadError = signal<string | null>(null);
 
-  statusOptions = [
-    { value: 'publish', label: 'Активний' },
-    { value: 'draft', label: 'Чернетка' },
-    { value: 'private', label: 'Прихований' },
-  ];
+  readonly statusOptions = PRODUCT_STATUS_OPTIONS;
 
   ngOnInit(): void {}
 

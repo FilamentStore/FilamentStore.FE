@@ -1,28 +1,25 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   EventEmitter,
   Input,
   Output,
   ViewChild,
+  computed,
   inject,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Product, ProductVariation } from '@app/models/product.models';
 import {
   ProductCardComponent,
   ProductCardEvent,
 } from '@app/components/product-card/product-card.component';
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
+import { CatalogCardItem } from '@app/utils/catalog-item.util';
 import { selectFavoriteVariationIds } from '@store/favorites/favorites.selectors';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
-import { FavoritesActions } from '@store/favorites/favorites.actions';
 
-export interface ProductSliderItem {
-  product: Product;
-  variation: ProductVariation;
-}
+export type ProductSliderItem = CatalogCardItem;
 
 @Component({
   selector: 'app-products-slider',
@@ -30,6 +27,7 @@ export interface ProductSliderItem {
   imports: [ProductCardComponent, SkeletonComponent],
   templateUrl: './products-slider.component.html',
   styleUrl: './products-slider.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsSliderComponent {
   private store = inject(Store);
@@ -44,14 +42,13 @@ export class ProductsSliderComponent {
 
   @ViewChild('track') trackEl?: ElementRef<HTMLElement>;
 
-  readonly favoriteVariationIds = toSignal(
-    this.store.select(selectFavoriteVariationIds),
-    { initialValue: [] as number[] },
+  private readonly favoriteIds = this.store.selectSignal(
+    selectFavoriteVariationIds,
   );
-  readonly cartVariationIds = toSignal(
-    this.store.select(selectCartVariationIds),
-    { initialValue: [] as number[] },
-  );
+  private readonly cartIds = this.store.selectSignal(selectCartVariationIds);
+
+  readonly favoriteIdSet = computed(() => new Set(this.favoriteIds()));
+  readonly cartIdSet = computed(() => new Set(this.cartIds()));
 
   scroll(dir: 1 | -1): void {
     const el = this.trackEl?.nativeElement;
@@ -62,15 +59,5 @@ export class ProductsSliderComponent {
     const cardWidth = card ? card.offsetWidth + 20 : 300;
 
     el.scrollBy({ left: dir * cardWidth, behavior: 'smooth' });
-  }
-
-  onToggleFavorite(event: ProductCardEvent): void {
-    this.store.dispatch(
-      FavoritesActions.toggle({
-        productId: event.product.id,
-        variationId: event.variation.id,
-      }),
-    );
-    this.toggleFavorite.emit(event);
   }
 }

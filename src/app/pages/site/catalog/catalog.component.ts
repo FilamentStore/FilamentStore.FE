@@ -1,28 +1,51 @@
 import {
   Component,
   DestroyRef,
-  HostListener,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs/operators';
+import { Subject, catchError, defer, of, switchMap, tap, timer } from 'rxjs';
 import {
-  CatalogVariationItem,
-  Product,
-  ProductVariation,
-} from '@app/models/product.models';
+  CatalogCheckGroup,
+  CatalogColorTip,
+  CatalogFilterKey,
+  CatalogFilterOption,
+  CatalogQueryParams,
+  CatalogSelection,
+  CatalogSortOption,
+} from '@app/models/catalog.models';
 import {
-  ColorValue,
-  SimpleAttributeOption,
-  WcCategory,
-  Brand,
-} from '@app/models/config.models';
+  CATALOG_DEFAULT_COLLAPSED,
+  CATALOG_DEFAULT_SORT,
+  CATALOG_FILTER_DEBOUNCE_MS,
+  CATALOG_PAGINATION_DELTA,
+  CATALOG_PER_PAGE,
+  CATALOG_PILL_ICON_COUNT,
+  CATALOG_SEO,
+  CATALOG_SKELETON_COUNT,
+  CATALOG_SORT_API,
+} from '@app/constants/catalog.const';
+import {
+  buildPageNumbers,
+  emptyCatalogSelection,
+  pageFromParams,
+  productsWord,
+  selectionFromParams,
+  selectionSize,
+  selectionToParams,
+  sortFromParams,
+} from '@app/utils/catalog.util';
+import {
+  CatalogCardItem,
+  toCatalogCardItem,
+} from '@app/utils/catalog-item.util';
+import { switchBackground } from '@app/utils/color.util';
+import { SimpleAttributeOption } from '@app/models/config.models';
 import { VariationsService } from '@app/services/tempService/variations.service';
 import { SeoService } from '@app/services/seo.service';
 import {
@@ -41,419 +64,202 @@ import { selectBrands, selectCategories } from '@store/config/config.selectors';
 import { selectCartVariationIds } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
 
-export interface ProductCardItem {
-  product: Product;
-  variation: ProductVariation;
-}
-
-export type SortOption = 'popular' | 'price-asc' | 'price-desc' | 'name';
-
-export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'popular', label: 'за популярністю' },
-  { value: 'price-asc', label: 'спочатку дешевше' },
-  { value: 'price-desc', label: 'спочатку дорожче' },
-  { value: 'name', label: 'за назвою' },
-];
-
-const SORT_MAP: Record<
-  SortOption,
-  'popularity' | 'name' | 'price_asc' | 'price_desc'
-> = {
-  popular: 'popularity',
-  name: 'name',
-  'price-asc': 'price_asc',
-  'price-desc': 'price_desc',
-};
-
-const VALID_SORTS = new Set<SortOption>([
-  'popular',
-  'price-asc',
-  'price-desc',
-  'name',
-]);
-
-const PER_PAGE = 24;
-
-function splitParam(value: string | null): string[] {
-  return value ? value.split(',').filter(Boolean) : [];
-}
-
-function mapToCardItem(v: CatalogVariationItem): ProductCardItem {
-  return {
-    product: {
-      id: v.product_id,
-      name: v.product_name,
-      brand: v.brand,
-      category_id: v.category_id,
-      short_description: '',
-      description: '',
-      images: v.product_images,
-      status: v.product_status,
-      slug: '',
-      type: 'variable',
-      attributes: [],
-    },
-    variation: {
-      id: v.id,
-      attributes: v.attributes.map(a => ({ name: a.name, option: a.option })),
-      image: v.image ?? undefined,
-      regular_price: v.regular_price,
-      sale_price: v.sale_price,
-      stock_quantity: v.stock_quantity,
-      manage_stock: true,
-      sku: v.sku,
-      status: 'publish',
-      weight: '',
-      custom_name: v.custom_name,
-    },
-  };
-}
-
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [
-    CommonModule,
-    ProductCardComponent,
-    BreadcrumbComponent,
-    SkeletonComponent,
-  ],
+  imports: [ProductCardComponent, BreadcrumbComponent, SkeletonComponent],
   templateUrl: './catalog.component.html',
   styleUrl: './catalog.component.scss',
 })
 export class CatalogComponent implements OnInit {
-  private variationsService = inject(VariationsService);
-  private store = inject(Store);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
-  private seo = inject(SeoService);
+  private readonly variationsService = inject(VariationsService);
+  private readonly store = inject(Store);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly seo = inject(SeoService);
+  private readonly filterChange$ = new Subject<boolean>();
 
-  // ── Data ──────────────────────────────────────────────────────────────────
+  readonly pillIconCount = CATALOG_PILL_ICON_COUNT;
+  readonly skeletonCount = CATALOG_SKELETON_COUNT;
+  readonly productsWord = productsWord;
+  readonly swatchBackground = switchBackground;
 
-  items: ProductCardItem[] = [];
+  readonly items = signal<CatalogCardItem[]>([]);
   readonly loading = signal(false);
-  readonly favoriteVariationIds = toSignal(
-    this.store.select(selectFavoriteVariationIds),
-    { initialValue: [] as number[] },
-  );
-  readonly cartVariationIds = toSignal(
-    this.store.select(selectCartVariationIds),
-    { initialValue: [] as number[] },
-  );
-
-  // ── Sort ──────────────────────────────────────────────────────────────────
-
-  readonly sortOptions = SORT_OPTIONS;
-  readonly activeSort = signal<SortOption>('popular');
-
-  // ── Pagination ────────────────────────────────────────────────────────────
-
+  readonly sort = signal<CatalogSortOption>(CATALOG_DEFAULT_SORT);
   readonly currentPage = signal(1);
   readonly totalItems = signal(0);
   readonly totalPages = signal(0);
+  readonly selection = signal<CatalogSelection>(emptyCatalogSelection());
+  readonly filtersOpen = signal(false);
+  readonly collapsedGroups = signal<ReadonlySet<CatalogFilterKey>>(
+    new Set(CATALOG_DEFAULT_COLLAPSED),
+  );
+  readonly colorTip = signal<CatalogColorTip | null>(null);
 
-  readonly pageNumbers = computed<(number | null)[]>(() => {
-    const total = this.totalPages();
-    const current = this.currentPage();
-    const delta = 2;
-    const pages: (number | null)[] = [];
-
-    for (let i = 1; i <= total; i++) {
-      if (
-        i === 1 ||
-        i === total ||
-        (i >= current - delta && i <= current + delta)
-      ) {
-        pages.push(i);
-      } else if (pages[pages.length - 1] !== null) {
-        pages.push(null);
-      }
-    }
-
-    return pages;
+  private readonly favoriteIdList = toSignal(
+    this.store.select(selectFavoriteVariationIds),
+    { initialValue: [] },
+  );
+  private readonly cartIdList = toSignal(
+    this.store.select(selectCartVariationIds),
+    { initialValue: [] },
+  );
+  private readonly categories = toSignal(this.store.select(selectCategories), {
+    initialValue: [],
   });
-
-  // ── Filter options from store ─────────────────────────────────────────────
-
-  readonly categoriesList = toSignal(this.store.select(selectCategories), {
-    initialValue: [] as WcCategory[],
+  private readonly brands = toSignal(this.store.select(selectBrands), {
+    initialValue: [],
   });
-
-  readonly brandsList = toSignal(this.store.select(selectBrands), {
-    initialValue: [] as Brand[],
-  });
-
-  readonly colorsList = toSignal(this.store.select(selectAttributeColors), {
-    initialValue: [] as ColorValue[],
-  });
-
   private readonly simpleAttributes = toSignal(
     this.store.select(selectAttributeSimpleAttributes),
     { initialValue: {} as Record<string, SimpleAttributeOption[]> },
   );
+  readonly colors = toSignal(this.store.select(selectAttributeColors), {
+    initialValue: [],
+  });
 
-  readonly materialsList = computed(
-    () => this.simpleAttributes()['material'] ?? [],
+  readonly favoriteIds = computed(() => new Set(this.favoriteIdList()));
+  readonly cartIds = computed(() => new Set(this.cartIdList()));
+
+  readonly categoryOptions = computed<CatalogFilterOption[]>(() =>
+    this.categories().map(c => ({ value: String(c.id), label: c.name })),
   );
 
-  readonly diametersList = computed(
-    () => this.simpleAttributes()['diameter'] ?? [],
+  readonly checkGroups = computed<CatalogCheckGroup[]>(() =>
+    [
+      {
+        key: 'category' as const,
+        title: 'Матеріал',
+        options: this.categoryOptions(),
+      },
+      {
+        key: 'brand' as const,
+        title: 'Бренд',
+        options: this.brands().map(b => ({ value: b.name, label: b.name })),
+      },
+      {
+        key: 'weight' as const,
+        title: 'Вага',
+        options: (this.simpleAttributes()['weight'] ?? []).map(w => ({
+          value: w.slug,
+          label: w.name,
+        })),
+      },
+    ].filter(group => group.options.length > 0),
   );
 
-  readonly weightsList = computed(
-    () => this.simpleAttributes()['weight'] ?? [],
+  readonly activeFiltersCount = computed(() => selectionSize(this.selection()));
+
+  readonly pageNumbers = computed(() =>
+    buildPageNumbers(
+      this.totalPages(),
+      this.currentPage(),
+      CATALOG_PAGINATION_DELTA,
+    ),
   );
-
-  // ── Filter pending state ──────────────────────────────────────────────────
-
-  readonly selectedCategories = signal<Set<string>>(new Set());
-  readonly selectedBrands = signal<Set<string>>(new Set());
-  readonly selectedColors = signal<Set<string>>(new Set());
-  readonly selectedMaterials = signal<Set<string>>(new Set());
-  readonly selectedDiameters = signal<Set<string>>(new Set());
-  readonly selectedWeights = signal<Set<string>>(new Set());
-
-  readonly activeFiltersCount = computed(
-    () =>
-      this.selectedCategories().size +
-      this.selectedBrands().size +
-      this.selectedColors().size +
-      this.selectedMaterials().size +
-      this.selectedDiameters().size +
-      this.selectedWeights().size,
-  );
-
-  // ── UI state ──────────────────────────────────────────────────────────────
-
-  readonly filtersOpen = signal(false);
-  readonly colorsDropOpen = signal(false);
-  readonly sortDropOpen = signal(false);
-
-  readonly activeSortLabel = computed(
-    () => SORT_OPTIONS.find(o => o.value === this.activeSort())?.label ?? '',
-  );
-
-  // ── Lifecycle ─────────────────────────────────────────────────────────────
-
-  @HostListener('document:click', ['$event.target'])
-  onDocumentClick(target: EventTarget | null): void {
-    const toolbar = document.querySelector('.catalog__toolbar');
-
-    if (toolbar && !toolbar.contains(target as Node)) {
-      this.filtersOpen.set(false);
-      this.colorsDropOpen.set(false);
-      this.sortDropOpen.set(false);
-    }
-  }
-
-  toggleSortDrop(): void {
-    this.sortDropOpen.update(v => !v);
-  }
 
   ngOnInit(): void {
-    this.seo.set({
-      title: 'Каталог філаментів',
-      description:
-        'Великий вибір філаменту для 3D друку: PLA, PETG, ABS, TPU та інші матеріали. Фільтрація за кольором, діаметром та брендом.',
-      canonical: 'https://filamentstore.com.ua/catalog',
-    });
+    this.seo.set(CATALOG_SEO);
+
+    this.filterChange$
+      .pipe(
+        switchMap(immediate =>
+          immediate ? of(null) : timer(CATALOG_FILTER_DEBOUNCE_MS),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() =>
+        this.navigate(
+          { ...selectionToParams(this.selection()), page: '1' },
+          true,
+        ),
+      );
+
     this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => {
-        this.syncFromParams(params);
-        this.fetch();
-      });
-  }
+      .pipe(
+        tap(params => {
+          this.sort.set(sortFromParams(params));
+          this.currentPage.set(pageFromParams(params));
+          this.selection.set(selectionFromParams(params));
+        }),
+        switchMap(() => this.fetch()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(response => {
+        this.items.set(response?.items.map(toCatalogCardItem) ?? []);
 
-  // ── Private ───────────────────────────────────────────────────────────────
-
-  private syncFromParams(params: ParamMap): void {
-    const sortRaw = params.get('sort') as SortOption | null;
-
-    this.activeSort.set(
-      sortRaw && VALID_SORTS.has(sortRaw) ? sortRaw : 'popular',
-    );
-    this.currentPage.set(Math.max(1, Number(params.get('page') ?? 1)));
-    this.selectedCategories.set(new Set(splitParam(params.get('category_id'))));
-    this.selectedBrands.set(new Set(splitParam(params.get('brand'))));
-    this.selectedColors.set(new Set(splitParam(params.get('attribute_color'))));
-    this.selectedMaterials.set(
-      new Set(splitParam(params.get('attribute_material'))),
-    );
-    this.selectedDiameters.set(
-      new Set(splitParam(params.get('attribute_diameter'))),
-    );
-    this.selectedWeights.set(
-      new Set(splitParam(params.get('attribute_weight'))),
-    );
-  }
-
-  private fetch(): void {
-    this.loading.set(true);
-
-    const categoryId = [...this.selectedCategories()].join(',') || undefined;
-    const brand = [...this.selectedBrands()].join(',') || undefined;
-    const attrColor = [...this.selectedColors()].join(',') || undefined;
-    const attrMaterial = [...this.selectedMaterials()].join(',') || undefined;
-    const attrDiameter = [...this.selectedDiameters()].join(',') || undefined;
-    const attrWeight = [...this.selectedWeights()].join(',') || undefined;
-
-    this.variationsService
-      .getCatalogVariations({
-        page: this.currentPage(),
-        per_page: PER_PAGE,
-        sort: SORT_MAP[this.activeSort()],
-        ...(categoryId && { category_id: categoryId }),
-        ...(brand && { brand }),
-        ...(attrColor && { attribute_color: attrColor }),
-        ...(attrMaterial && { attribute_material: attrMaterial }),
-        ...(attrDiameter && { attribute_diameter: attrDiameter }),
-        ...(attrWeight && { attribute_weight: attrWeight }),
-      })
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: response => {
-          this.items = response.items.map(mapToCardItem);
+        if (response) {
           this.totalItems.set(response.total);
           this.totalPages.set(response.totalPages);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        },
-        error: () => (this.items = []),
+        }
+
+        this.loading.set(false);
       });
   }
 
-  private navigate(queryParams: Record<string, string | null>): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams,
-      queryParamsHandling: 'merge',
+  goToPage(page: number): void {
+    const target = Math.max(1, Math.min(page, this.totalPages()));
+
+    if (target === this.currentPage()) return;
+
+    this.navigate({
+      ...selectionToParams(this.selection()),
+      page: String(target),
     });
   }
 
-  // ── Sort ──────────────────────────────────────────────────────────────────
-
-  setSort(sort: SortOption): void {
-    this.navigate({ sort, page: '1' });
+  selectCategory(id: string | null): void {
+    this.selection.update(selection => ({
+      ...selection,
+      category: new Set(id ? [id] : []),
+    }));
+    this.filterChange$.next(false);
   }
 
-  // ── Pagination ────────────────────────────────────────────────────────────
+  toggleFilter(key: CatalogFilterKey, value: string): void {
+    this.selection.update(selection => {
+      const next = new Set(selection[key]);
 
-  goToPage(page: number | null): void {
-    if (page === null) return;
+      if (!next.delete(value)) next.add(value);
 
-    const p = Math.max(1, Math.min(page, this.totalPages()));
-
-    if (p === this.currentPage()) return;
-    this.navigate({ page: String(p) });
+      return { ...selection, [key]: next };
+    });
+    this.filterChange$.next(false);
   }
 
-  // ── Filter toggles ────────────────────────────────────────────────────────
+  resetFilters(): void {
+    this.selection.set(emptyCatalogSelection());
+    this.filterChange$.next(true);
+  }
 
-  private toggle(
-    sig: ReturnType<typeof signal<Set<string>>>,
-    value: string,
-  ): void {
-    sig.update(set => {
-      const next = new Set(set);
+  openFilters(): void {
+    this.filtersOpen.set(true);
+  }
 
-      next.has(value) ? next.delete(value) : next.add(value);
+  closeFilters(): void {
+    this.filtersOpen.set(false);
+  }
+
+  toggleGroup(key: CatalogFilterKey): void {
+    this.collapsedGroups.update(groups => {
+      const next = new Set(groups);
+
+      if (!next.delete(key)) next.add(key);
 
       return next;
     });
   }
 
-  toggleCategory(id: string): void {
-    this.toggle(this.selectedCategories, id);
+  showColorTip(event: MouseEvent, name: string): void {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+
+    this.colorTip.set({ name, x: rect.left + rect.width / 2, y: rect.top });
   }
 
-  toggleBrand(slug: string): void {
-    this.toggle(this.selectedBrands, slug);
-  }
-
-  toggleColor(slug: string): void {
-    this.toggle(this.selectedColors, slug);
-  }
-
-  toggleMaterial(slug: string): void {
-    this.toggle(this.selectedMaterials, slug);
-  }
-
-  toggleDiameter(slug: string): void {
-    this.toggle(this.selectedDiameters, slug);
-  }
-
-  toggleWeight(slug: string): void {
-    this.toggle(this.selectedWeights, slug);
-  }
-
-  // ── Filter apply / reset ──────────────────────────────────────────────────
-
-  applyFilters(): void {
-    this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
-    this.navigate({
-      page: '1',
-      category_id: [...this.selectedCategories()].join(',') || null,
-      brand: [...this.selectedBrands()].join(',') || null,
-      attribute_color: [...this.selectedColors()].join(',') || null,
-      attribute_material: [...this.selectedMaterials()].join(',') || null,
-      attribute_diameter: [...this.selectedDiameters()].join(',') || null,
-      attribute_weight: [...this.selectedWeights()].join(',') || null,
-    });
-  }
-
-  resetFilters(): void {
-    this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
-    this.selectedCategories.set(new Set());
-    this.selectedBrands.set(new Set());
-    this.selectedColors.set(new Set());
-    this.selectedMaterials.set(new Set());
-    this.selectedDiameters.set(new Set());
-    this.selectedWeights.set(new Set());
-    this.navigate({
-      page: '1',
-      category_id: null,
-      brand: null,
-      attribute_color: null,
-      attribute_material: null,
-      attribute_diameter: null,
-      attribute_weight: null,
-    });
-  }
-
-  // ── UI helpers ────────────────────────────────────────────────────────────
-
-  toggleFilters(): void {
-    this.filtersOpen.update(v => !v);
-
-    if (!this.filtersOpen()) {
-      this.colorsDropOpen.set(false);
-    }
-  }
-
-  closeFilters(): void {
-    this.filtersOpen.set(false);
-    this.colorsDropOpen.set(false);
-  }
-
-  toggleColorsDrop(event: Event): void {
-    event.stopPropagation();
-    this.colorsDropOpen.update(v => !v);
-  }
-
-  swatchBg(hex: string[]): string {
-    if (!hex?.length) return '#ccc';
-
-    if (hex.length === 1) return hex[0];
-
-    const step = 100 / hex.length;
-    const stops = hex
-      .flatMap((h, i) => [`${h} ${i * step}%`, `${h} ${(i + 1) * step}%`])
-      .join(', ');
-
-    return `linear-gradient(135deg, ${stops})`;
+  hideColorTip(): void {
+    this.colorTip.set(null);
   }
 
   onAddToCart(event: ProductCardEvent): void {
@@ -461,6 +267,7 @@ export class CatalogComponent implements OnInit {
       CartActions.add({
         productId: event.product.id,
         variationId: event.variation.id,
+        quantity: event.quantity,
       }),
     );
   }
@@ -472,5 +279,31 @@ export class CatalogComponent implements OnInit {
         variationId: event.variation.id,
       }),
     );
+  }
+
+  private fetch() {
+    return defer(() => {
+      this.loading.set(true);
+
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      return this.variationsService.getCatalogVariations({
+        page: this.currentPage(),
+        per_page: CATALOG_PER_PAGE,
+        sort: CATALOG_SORT_API[this.sort()],
+        ...selectionToParams(this.selection()),
+      });
+    }).pipe(catchError(() => of(null)));
+  }
+
+  private navigate(queryParams: CatalogQueryParams, replaceUrl = false): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
   }
 }
