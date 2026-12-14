@@ -602,7 +602,7 @@ export class TabVariationsComponent implements OnChanges {
   private loadVariations(): void {
     this.loading.set(true);
     this.variationsService
-      .getVariations(this.productId)
+      .getCrmVariations(this.productId)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: variations => {

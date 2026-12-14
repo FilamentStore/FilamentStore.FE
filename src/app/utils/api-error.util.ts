@@ -19,6 +19,14 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
   return body(err)?.message?.trim() || fallback;
 }
 
+export function isNotFound(err: unknown): boolean {
+  return err instanceof HttpErrorResponse && err.status === 404;
+}
+
+export function isInvalidVariation(err: unknown): boolean {
+  return body(err)?.code === 'invalid_variation';
+}
+
 export interface InvalidPriceTiersError {
   field: PriceTierField;
   message: string;

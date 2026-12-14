@@ -1,4 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -13,6 +21,7 @@ import { SeoService } from '@app/services/seo.service';
 
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
 import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { isNotFound } from '@app/utils/api-error.util';
 import { productsWord } from '@app/utils/catalog.util';
 import {
   NextTierHint,
@@ -34,6 +43,8 @@ import {
 import { selectPriceTiers } from '@store/config/config.selectors';
 import { selectCartEntries } from '@store/cart/cart.selectors';
 import { CartActions } from '@store/cart/cart.actions';
+
+const PRODUCT_NAMES_KEY = 'fs_product_names';
 
 interface CartCard {
   product: Product;
@@ -61,6 +72,8 @@ export class CartComponent implements OnInit {
   private productsService = inject(ProductsService);
   private variationsService = inject(VariationsService);
   private seo = inject(SeoService);
+  private readonly unavailableNotice =
+    viewChild.required<TemplateRef<unknown>>('unavailableNotice');
 
   private readonly entries = toSignal(this.store.select(selectCartEntries), {
     initialValue: [],
@@ -133,18 +146,73 @@ export class CartComponent implements OnInit {
               })
               .filter((c): c is CartCard => c !== null);
           }),
-          catchError(() => of([] as CartCard[])),
+          map(cards => ({ productId, cards, loaded: true })),
+          catchError((err: unknown) =>
+            of({
+              productId,
+              cards: [] as CartCard[],
+              loaded: isNotFound(err),
+            }),
+          ),
         ),
       ),
-    )
-      .pipe(map(groups => groups.flat()))
-      .subscribe({
-        next: cards => {
-          this.cards.set(this.limitToStock(cards));
-          this.loading.set(false);
-        },
-        error: () => this.loading.set(false),
-      });
+    ).subscribe({
+      next: groups => {
+        const cards = groups.flatMap(g => g.cards);
+        const loadedIds = groups.filter(g => g.loaded).map(g => g.productId);
+
+        this.cards.set(this.limitToStock(cards));
+        this.rememberNames(cards);
+        this.removeUnavailable(
+          entries
+            .filter(e => loadedIds.includes(e.productId))
+            .map(e => e.variationId)
+            .filter(id => !cards.some(c => c.variation.id === id)),
+        );
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  private removeUnavailable(variationIds: number[]): void {
+    if (!variationIds.length) return;
+
+    variationIds.forEach(variationId =>
+      this.store.dispatch(CartActions.remove({ variationId })),
+    );
+
+    const names = this.savedNames();
+
+    this.snackBar.openFromTemplate(this.unavailableNotice(), {
+      data: {
+        names: variationIds.flatMap(id => names[id] ?? []),
+        text:
+          variationIds.length === 1
+            ? 'Товар більше недоступний, ми прибрали його з кошика'
+            : 'Деякі товари більше недоступні, ми прибрали їх з кошика',
+      },
+      duration: 8000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
+    });
+  }
+
+  private savedNames(): Record<number, string> {
+    return JSON.parse(localStorage.getItem(PRODUCT_NAMES_KEY) ?? '{}');
+  }
+
+  private rememberNames(cards: CartCard[]): void {
+    const names = this.savedNames();
+
+    cards.forEach(({ product, variation }) => {
+      names[variation.id] = variation.custom_name?.trim() || product.name;
+    });
+    localStorage.setItem(PRODUCT_NAMES_KEY, JSON.stringify(names));
+  }
+
+  closeNotice(): void {
+    this.snackBar.dismiss();
   }
 
   private limitToStock(cards: CartCard[]): CartCard[] {

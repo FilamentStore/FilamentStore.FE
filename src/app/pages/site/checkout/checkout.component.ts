@@ -31,7 +31,10 @@ import { CartActions } from '@store/cart/cart.actions';
 import { Product, ProductVariation } from '@app/models/product.models';
 import { Address } from '@app/models/auth.models';
 import { FALLBACK_TIER } from '@app/constants/pricing.const';
-import { parseInsufficientStock } from '@app/utils/api-error.util';
+import {
+  isInvalidVariation,
+  parseInsufficientStock,
+} from '@app/utils/api-error.util';
 import { productsWord } from '@app/utils/catalog.util';
 import { lineTotal, unitPrice } from '@app/utils/pricing.util';
 import { selectPriceTiers } from '@store/config/config.selectors';
@@ -364,6 +367,10 @@ export class CheckoutComponent implements OnInit {
   }
 
   private orderErrorMessage(err: unknown): string {
+    if (isInvalidVariation(err)) {
+      return 'Один із товарів більше недоступний. Поверніться до кошика, щоб оновити замовлення.';
+    }
+
     const stock = parseInsufficientStock(err);
     const item = this.cartItems().find(
       i => i.variation.id === stock?.variationId,

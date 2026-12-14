@@ -36,3 +36,21 @@
     <span class="favorites__ring favorites__ring--right-small"></span>
   </div>
 </section>
+
+<ng-template #unavailableNotice let-notice>
+  <div class="favorites__notice">
+    <div class="favorites__notice-body">
+      @for (name of notice.names; track $index) {
+        <span class="favorites__notice-name">{{ name }}</span>
+      }
+      <span>{{ notice.text }}</span>
+    </div>
+    <button
+      class="favorites__notice-close"
+      type="button"
+      (click)="closeNotice()"
+    >
+      OK
+    </button>
+  </div>
+</ng-template>

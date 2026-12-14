@@ -237,7 +237,7 @@ export class CategoriesTabComponent implements OnInit {
   private loadCategories(): void {
     this.loading.set(true);
     this.categoriesService
-      .getCategories()
+      .getCrmCategories()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: categories => this.categories.set(categories),

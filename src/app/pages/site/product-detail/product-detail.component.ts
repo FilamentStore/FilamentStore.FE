@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
@@ -21,6 +21,7 @@ import {
 import { SkeletonComponent } from '@app/components/skeleton/skeleton.component';
 import { ATTRIBUTE_CONFIGS } from '@app/constants/attribute-configs';
 import { FALLBACK_TIER } from '@app/constants/pricing.const';
+import { isNotFound } from '@app/utils/api-error.util';
 import {
   discountPercent,
   findTier,
@@ -41,7 +42,7 @@ import { switchBackground } from '@app/utils/color.util';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, SkeletonComponent],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent, SkeletonComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
 })
@@ -59,6 +60,7 @@ export class ProductDetailComponent implements OnInit {
   readonly variations = signal<ProductVariation[]>([]);
   readonly activeVariation = signal<ProductVariation | null>(null);
   readonly loading = signal(true);
+  readonly notFound = signal(false);
   readonly cartAnimating = signal(false);
   readonly favAnimating = signal(false);
   readonly quantity = signal(1);
@@ -198,6 +200,12 @@ export class ProductDetailComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: ({ product, variations }) => {
+          if (product.status !== 'publish') {
+            this.showNotFound();
+
+            return;
+          }
+
           const varList = Array.isArray(variations) ? variations : [];
           const published = varList.filter(v => v.status === 'publish');
           const initial =
@@ -218,7 +226,19 @@ export class ProductDetailComponent implements OnInit {
             ogImage: product.images?.[0]?.src,
           });
         },
+        error: (err: unknown) => {
+          if (isNotFound(err)) this.showNotFound();
+        },
       });
+  }
+
+  private showNotFound(): void {
+    this.notFound.set(true);
+    this.seo.set({
+      title: 'Товар не знайдено',
+      description: 'Товар не знайдено або він більше недоступний',
+      noIndex: true,
+    });
   }
 
   selectOption(attrName: string, option: string): void {

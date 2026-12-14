@@ -10,6 +10,13 @@
 
     @if (loading()) {
       <app-skeleton variant="product-detail" />
+    } @else if (notFound()) {
+      <div class="detail__empty">
+        <h1 class="detail__empty-title">Товар не знайдено</h1>
+        <a class="detail__empty-cta" routerLink="/catalog"
+          >Перейти до каталогу</a
+        >
+      </div>
     } @else if (product(); as p) {
       <div class="detail__layout">
         <div class="detail__image-wrap">

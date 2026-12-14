@@ -265,7 +265,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   };
 
   private loadReferenceData(): void {
-    this.productsService.getCategories().subscribe({
+    this.productsService.getCrmCategories().subscribe({
       next: categories => (this.categories = categories),
       error: () => (this.categories = []),
     });
@@ -279,8 +279,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private loadProduct(id: number): void {
     this.loading.set(true);
     forkJoin({
-      product: this.productsService.getProduct(id),
-      categories: this.productsService.getCategories(),
+      product: this.productsService.getCrmProduct(id),
+      categories: this.productsService.getCrmCategories(),
       brands: this.brandsService.getBrands(),
     })
       .pipe(finalize(() => this.loading.set(false)))

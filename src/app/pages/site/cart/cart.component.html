@@ -174,3 +174,17 @@
     }
   </div>
 </section>
+
+<ng-template #unavailableNotice let-notice>
+  <div class="cart__notice">
+    <div class="cart__notice-body">
+      @for (name of notice.names; track $index) {
+        <span class="cart__notice-name">{{ name }}</span>
+      }
+      <span>{{ notice.text }}</span>
+    </div>
+    <button class="cart__notice-close" type="button" (click)="closeNotice()">
+      OK
+    </button>
+  </div>
+</ng-template>
